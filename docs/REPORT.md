@@ -228,11 +228,11 @@ We implemented three autograd-compatible GPU primitives in [`llg_spinor/triton_s
 2. **`triton_su2_spinor_step`** — Single-pass register-fused unit-quaternion left rotation + common $U(1)$ phase rotation + $\mathbb{S}^3$ normalized tangent retraction + recomputing backward.
 3. **`fast_episodic_copy_add`** — Duplicate-aggregating scatter-add avoiding the dense `(B, T, 50257)` FP32 copy distribution (`O(BT²)` auxiliary memory, `O(BT³)` bmm compute).
 
-* **Verification (sampled inputs + Round 8 adversarial CUDA gate):** FP32 IEEE max fwd diff `4e-6`–`5.7e-6` (irregular `T = 1..513`); FP16 max fwd diff `1.95e-3` (`0.0117` max attention grad diff).
-* **Controlled synthetic training-step benchmark (`B=32, T=256`, T4 forced FP16 AMP):**
-  * **`6A` Pure `SU(2)`:** `440.0 → 248.6 ms/step` (**`1.77×`**, `18.6k → 33.0k tok/s`), peak VRAM `7,463 → 5,315 MB` (`-29%`).
-  * **`6B` `SU(2)` + 3-Tier:** `653.7 → 274.3 ms/step` (**`2.38×`**, `12.5k → 29.9k tok/s`), peak VRAM `11,807 → 5,547 MB` (**`-53%`**, matching Llama-style + Fast 3-Tier at `41.4k tok/s`, `5,438 MB`).
-  * **`T = 2048` isolated attention fwd+bwd:** `2.28×` faster than unfused PyTorch (`109.98ms` vs `250.25ms`) with **`81×` less VRAM** (`93.3 MB` vs `7,594.4 MB`; `27%` below PyTorch causal SDPA's `128.0 MB`). At `T = 256`, isolated Triton attention (`5.30ms`) is slightly slower than unfused (`4.82ms`), and PyTorch causal SDPA (`0.49ms` at `256`, `9.25ms` at `2048`) remains `10–12×` faster in pure micro-attention latency.
+* **Verification (released kernels, `experiments/bench_triton_su2.py`):** FP32 IEEE max fwd diff `5e-6`, `dq 2.3e-5`, `dk 1.8e-5`, `dv 4e-6`; irregular `T = 1..513` FP32 fwd+bwd max diff `fwd 5e-6`, `dq 3.6e-5`, `dk 2.8e-5`, `dv 5e-6`; adversarial FP16 underflow (`q·k = -0.8, p = 8.0`) `fwd_diff = 0.0` at `T=1` and `2.44e-4` (1 FP16 ULP) at `T=64`, `dv_diff = 0.0`; random FP16 max attention grad diff `0.015625`.
+* **Controlled synthetic training-step benchmark (`B=32, T=256`, T4 forced FP16 AMP, released kernels):**
+  * **`6A` Pure `SU(2)`:** `446.3 → 369.1 ms/step` (**`1.21×`**, `18.4k → 22.2k tok/s`), peak VRAM `7,462 → 5,257 MB` (`-30%`).
+  * **`6B` `SU(2)` + 3-Tier:** `663.0 → 400.9 ms/step` (**`1.65×`**, `12.4k → 20.4k tok/s`), peak VRAM `11,807 → 5,494 MB` (**`-53%`**, matching Llama-style + Fast 3-Tier at `39.2k tok/s`, `5,442 MB`).
+  * **`T = 2048` isolated attention fwd+bwd:** **`81×` less VRAM** (`93.3 MB` vs `7,594.4 MB` unfused; `27%` below PyTorch causal SDPA's `128.0 MB`) and fast forward (`22.0ms`), while adding online `log2` row-max underflow safety increased Turing backward register pressure (`350.96ms` vs `250.37ms` unfused, `9.40ms` PyTorch SDPA).
 
 ![Fused Triton Benchmark](../results/triton_bench.png)
 
@@ -265,7 +265,7 @@ All four `ctx = 256`-trained models were scored zero-shot on the **exact same 80
 | **`M3. Llama-style + Decay + 3T`** | **`132.43`** | **`124.29`** | **`124.30`** | **`124.30`** | **`123.12`** | **`-6.1%` (best overall!)** |
 | `M4. Llama-style No-Decay (RoPE) + 3T` | `154.50` | `172.86` | `258.66` | `398.47` | `258.24` | `+157.9%` |
 
-* **Key finding 1 — Learned distance decay is the primary driver of flat `8×` extrapolation:** Removing distance decay from `SU(2)` (`M2`) causes `+52.2%` degradation by `T = 2048`. Conversely, adding the exact same learned per-head `-r_h(i - j)` bias to Llama-style (`M3`) not only locks Llama flat from `T = 512` to `2048`, it also improves Llama by **`-22.1` to `-23.6` ppl** across all lengths—making `M3` (`124.30`) our strongest overall model.
+* **Key finding 1 — Learned distance decay is the primary driver of flat `8×` extrapolation:** Removing distance decay from `SU(2)` (`M2`) causes `+52.2%` degradation by `T = 2048`. Conversely, adding the exact same learned per-head `-r_h(i - j)` bias to Llama-style (`M3` vs `M4`) not only locks Llama flat from `T = 512` to `2048`, it also improves Llama by **`-22.07` ppl at `T = 256`**, growing to **`-48.57` (`512`), `-134.36` (`1024`), and `-274.17` (`2048`)**—making `M3` (`124.30` vs `M1`'s `147.94`, a `23.1–23.6` ppl lead across all four lengths) our strongest overall model.
 * **Key finding 2 — Secondary geometric damping without decay:** Comparing the two no-decay models (`M2` vs `M4`), `SU(2)` degraded ~3× less (`+52.2%` vs `+157.9%`) than vanilla-RoPE Llama at `T = 2048`.
 
 ![Round 8 2x2 Length-Extrapolation Isolation](../results/r8_length_isolation.png)
@@ -288,7 +288,7 @@ Evaluated on 35 fixed deterministic validation batches using strictly causal per
 | `M3. Llama + Decay + 3T` | `4.70` | `9.01` | `4.79` | `35.75` |
 | `M4. Llama No-Decay + 3T` | `5.14` | `9.38` | `5.15` | `34.83` |
 
-* **Clean surviving geometric win:** Under strictly causal per-token quantization, `SU(2)`'s bounded unit-quaternion inputs (`max/RMS = 2.00` vs `4.70–5.15`) **cut both post-hoc `W4A4` degradation (`+4.19` vs `+9.20`/`+9.21`) and paired `W2A4` QAT degradation (`+5.2%` vs `+9.8%`/`+12.3%` relative to FP16 continuation) roughly in half**. `SU(2)` overtakes vanilla-RoPE Llama (`M4`) outright in both post-hoc `W4A4` (`156.17` vs `160.25`) and `W2A4` QAT (`156.81` vs `160.91`), while `Llama + Decay` (`M3`) retains the lowest absolute `W2A4` perplexity (`142.03`) due to its lower FP16 starting point (`126.42`).
+* **Clean surviving quantization observation (with post-hoc `W2A4` caveat):** Under strictly causal per-token block-linear fake quantization, `SU(2)`'s bounded unit-quaternion inputs (`qkv` & `ffn_in` pinned at `max/RMS = 2.00` vs `4.70–5.15`, while `proj` is `8.28` and `ffn_swiglu_mid` is `39.31`) **showed roughly half the perplexity penalty under both post-hoc `W4A4` (`+4.19` vs `+9.20`/`+9.21` PPL) and paired `W2A4` QAT (`+5.2%` vs `+9.8%`/`+12.3%` relative to FP16 continuation)**. `SU(2)` overtook vanilla-RoPE Llama (`M4`) in both post-hoc `W4A4` (`156.17` vs `160.25`) and `W2A4` QAT (`156.81` vs `160.91`), while `Llama + Decay` (`M3`) retained the lowest absolute `W2A4` perplexity (`142.03`) due to its lower FP16 starting point (`126.42`). Important caveat: *post-hoc* `W2A4` without QAT degraded `SU(2)` substantially worse (`414.92` vs `206.22–263.44`), and because Round 8B compares complete architectures, it does not isolate quaternion geometry as the sole cause of the smaller `W4A4` post-hoc / `W2A4` QAT penalties.
 
 ![Round 8 Strictly Causal Quantization](../results/r8_causal_quant.png)
 
@@ -296,9 +296,9 @@ Evaluated on 35 fixed deterministic validation batches using strictly causal per
 
 ## 11. Final Synthesis & Honest Caveats
 
-1. **In-distribution quality & GPU speed:** At `ctx = 256` on digital GPUs, our Llama-style baseline still wins clean FP16 perplexity (`162.77` vs `179.54` pure neural; `148.69` vs `152.89` with 3-tier memory; and `124.30` vs `147.94` when both get learned distance decay) and runs faster (`41.4k` vs `29.9k tok/s` in matched T4 synthetic steps).
+1. **In-distribution quality & GPU speed:** At `ctx = 256` on digital GPUs, our Llama-style baseline still wins clean FP16 perplexity (`162.77` vs `179.54` pure neural; `148.69` vs `152.89` with 3-tier memory; and `132.43` vs `155.52` at `T=256`, `124.30` vs `147.94` at `T=2048` when both get learned distance decay) and our vanilla-RoPE Llama-style SDPA baseline runs faster in matched T4 synthetic steps.
 2. **What Round 8 controls actually established:**
-   * **Length extrapolation:** Learned per-head distance decay (`-r_h Δt`), not `SU(2)` geometry alone, drives flat `8×` extrapolation—and giving Llama that same bias makes Llama our strongest model overall (`124.30` at `T=2048`). With decay off, `SU(2)` still degrades ~3× less (`+52%` vs `+158%`).
-   * **Low-bit block quantization (strictly causal, zero leakage):** Unit-quaternion `SU(2)` genuinely cuts block-linear `W4A4` post-hoc and `W2A4` QAT degradation roughly in half (`+5.2%` vs `+9.8%–12.3%` vs FP16 continuation), overtaking vanilla-RoPE Llama outright in both regimes.
-   * **Softmax-free, non-additive architecture:** Removing softmax and additive FFN residuals still comes within `0.028` nats of vanilla-RoPE Llama + 3-Tier, and our fused Triton kernels deliver `2.38×` synthetic step speedup and `53%` lower peak VRAM (`81×` less `T=2048` attention VRAM).
+   * **Length extrapolation:** Learned per-head distance decay (`-r_h Δt`), not `SU(2)` geometry alone, drives flat `8×` extrapolation—and giving Llama that same bias makes Llama our strongest model overall (`132.43` at `T=256`, `124.30` at `T=2048`). With decay off, `SU(2)` still degrades ~3× less (`+52%` vs `+158%`).
+   * **Low-bit block quantization (strictly causal, zero leakage):** Under block-linear fake quantization (`20.6%` of params), `SU(2)` had a worse post-hoc `W2A4` spike (`414.92` vs `206.22–263.44`), but roughly half the perplexity penalty in post-hoc `W4A4` (`+4.19` vs `+9.20`/`+9.21` PPL) and paired `W2A4` QAT (`+5.2%` vs `+9.8%–12.3%` vs FP16 continuation), overtaking vanilla-RoPE Llama in both regimes.
+   * **Softmax-free, non-additive architecture:** Removing softmax and additive FFN residuals still comes within `0.028` nats of vanilla-RoPE Llama + 3-Tier, and our released underflow-safe Triton kernels + sparse copy deliver `1.65×` synthetic training-step speedup and `53%` lower peak VRAM (`81×` less `T=2048` attention VRAM).
 3. **Remaining limitations:** All runs are single-seed at ~20–29M parameters on 12.3M sampled WikiText-103 tokens; quantization is simulated (fake-quantized block linears, no packed INT2/INT4 kernels); and physical spintronic hardware still faces the open engineering challenge of programmable $N\times N$ couplings and DAC/ADC overhead.

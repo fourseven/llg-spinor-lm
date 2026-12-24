@@ -625,13 +625,9 @@ if __name__ == "__main__":
                 out_c["acc_6hop"].append(round(acc6, 1))
                 if K == 48:
                     out_c["step_delta_k48"] = [round(v, 5) for v in traj]
-            # Estimate asymptotic Lyapunov contraction rate from steps 12..48
-            deltas = np.array(out_c["step_delta_k48"][12:]) + 1e-8
-            lyap = float(np.polyfit(np.arange(len(deltas)), np.log(deltas), 1)[0])
-            out_c["lyapunov_rate"] = round(lyap, 4)
         print(f"  [{arch_name}] 4-hop acc K=6->48: {dict(zip(depths, out_c['acc_4hop']))}")
         print(f"  [{arch_name}] 4-hop loss K=6->48: {dict(zip(depths, out_c['loss_4hop']))}")
-        print(f"  [{arch_name}] 6-hop OOD  K=6->48: {dict(zip(depths, out_c['acc_6hop']))} | lyap={out_c['lyapunov_rate']}")
+        print(f"  [{arch_name}] 6-hop OOD  K=6->48: {dict(zip(depths, out_c['acc_6hop']))} | final_step_delta={out_c['step_delta_k48'][-1]}")
         return out_c
 
     res_7c = {
@@ -684,10 +680,10 @@ if __name__ == "__main__":
     axes[1].legend(fontsize=7.5)
     axes[1].grid(alpha=0.3)
 
-    # Panel 3: Exp 7C Looped Depth Extrapolation (K=2..48)
+    # Panel 3: Exp 7C Looped Depth Unrolling (K=2..48)
     Ds = res_7c["su2_tied"]["depths"]
-    axes[2].plot(Ds, res_7c["su2_tied"]["loss_4hop"], marker="o", linewidth=2.5, color="#d62728", label=f"Weight-Tied SU(2) (lyap={res_7c['su2_tied']['lyapunov_rate']:.3f})")
-    axes[2].plot(Ds, res_7c["llama_tied"]["loss_4hop"], marker="^", linewidth=2.5, color="#1f77b4", label=f"Weight-Tied Llama (lyap={res_7c['llama_tied']['lyapunov_rate']:.3f})")
+    axes[2].plot(Ds, res_7c["su2_tied"]["loss_4hop"], marker="o", linewidth=2.5, color="#d62728", label="Weight-Tied SU(2)")
+    axes[2].plot(Ds, res_7c["llama_tied"]["loss_4hop"], marker="^", linewidth=2.5, color="#1f77b4", label="Weight-Tied Llama-style")
     axes[2].axvline(6, color="gray", linestyle=":", label="Train depth K=6")
     axes[2].set_xlabel("Test-Time Unrolled Depth K")
     axes[2].set_ylabel("4-Hop Pointer-Chasing Loss (lower=better)")

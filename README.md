@@ -16,10 +16,10 @@ An 8-round empirical GPU study (Tesla T4) + **fused Triton kernels** exploring l
 | **With 3-Tier Memory (`ctx=256`, R6)** | `152.89` ppl | **`148.69` ppl** | — | Gap narrows to `0.028` nats (`<0.6%` CE) |
 | **2×2 Length Isolation (`T=256`, R8A)** | `155.52` | `154.50` | **`132.43`** | Adding learned distance decay to Llama gives a `-22.1` ppl ID boost |
 | **2×2 Length Isolation (`T=2048` fixed targets, R8A)** | **`147.94`** *(no-decay: `263.96`)* | `398.47` *(+158%)* | **`124.30`** | **Learned distance decay drives flat `8×` extrapolation**; without decay, `SU(2)` degrades `+52%` vs Llama `+158%` |
-| **Strictly Causal `W4A4` Post-Hoc (R8B)** | **`156.17`** (`+4.19`) | `160.25` (`+9.20`) | **`138.59`** (`+9.21`) | `SU(2)` cuts `W4A4` degradation in half; overtakes vanilla-RoPE Llama post-hoc |
-| **Strictly Causal `W2A4` QAT vs FP16 Cont (R8B)** | **`156.81`** (**`+7.80` / `+5.2%`**) | `160.91` (`+14.32` / `+9.8%`) | **`142.03`** (`+15.61` / `+12.3%`) | `SU(2)` cuts `W2A4` QAT cost roughly in half vs both Llama variants and overtakes vanilla-RoPE Llama |
+| **Strictly Causal `W4A4` Post-Hoc (R8B)** | **`156.17`** (`+4.19`) | `160.25` (`+9.20`) | **`138.59`** (`+9.21`) | `SU(2)` shows half the `W4A4` PPL penalty; overtakes vanilla-RoPE Llama *(note: post-hoc `W2A4` is worse on `SU(2)`: `414.9` vs `206–263`)* |
+| **Strictly Causal `W2A4` QAT vs FP16 Cont (R8B)** | **`156.81`** (**`+7.80` / `+5.2%`**) | `160.91` (`+14.32` / `+9.8%`) | **`142.03`** (`+15.61` / `+12.3%`) | `SU(2)` shows roughly half the `W2A4` QAT PPL penalty vs both Llama variants and overtakes vanilla-RoPE Llama |
 
-*Quantization scope (Exp 8B):* Strictly causal per-token activation scaling (`amax(dim=-1, keepdim=True)`, verified `0.0` prefix/batch leakage) and per-channel ternary/4-bit fake-quantization on the `5.97M` block-linear weights (`20.62%` of total params); embeddings, output head, norms, and memory remain floating-point. Block-input `max/RMS` ratios entering `qkv`/`ffn_in` are `2.00` for `SU(2)` vs `4.70–5.15` for Llama-style, while intermediate SwiGLU products (`silu(x1)*x2`) remain unconstrained in both (`39.3` vs `34.8–35.8`).
+*Quantization scope (Exp 8B):* Strictly causal per-token activation scaling (`amax(dim=-1, keepdim=True)`, verified `0.0` prefix/batch leakage) and per-channel ternary/4-bit fake-quantization on the `5.97M` block-linear weights (`20.62%` of total params); embeddings, output head, norms, and memory remain floating-point. Measured input `max/RMS` ratios: `qkv`/`ffn_in` are `2.00` for `SU(2)` vs `4.70–5.15` for Llama-style, while `proj` (`8.28` vs `9.01–9.38`) and SwiGLU intermediates (`39.31` vs `34.83–35.75`) remain unconstrained in both. Because Round 8B compares full architectures, it does not isolate quaternion geometry as the sole cause.
 
 ![Round 8 Strictly Causal Quantization](results/r8_causal_quant.png)
 
@@ -34,10 +34,10 @@ An 8-round empirical GPU study (Tesla T4) + **fused Triton kernels** exploring l
 - **`triton_su2_quartic_attn`**: Tiled causal power-law spinor attention with online `log2` row-max shifting (eliminating FP16 underflow even at `sim=0.1, p=8`), IEEE FP32 precision option, $O(T)$ HBM memory, and zero-atomic dQ/dK/dV writes (atomic reductions on per-head rate/power gradients).
 - **`triton_su2_spinor_step`**: Single-pass register-fused unit-quaternion left rotation + common $U(1)$ phase rotation + $\mathbb{S}^3$ normalized tangent retraction + recomputing backward.
 - **`fast_episodic_copy_add`**: Duplicate-aggregating scatter-add avoiding the dense `(B, T, V)` FP32 copy distribution (`O(B T²)` auxiliary memory, `O(B T³)` bmm compute).
-- **Controlled T4 Benchmark (`experiments/bench_triton_su2.py`):**
-  - Pure `SU(2)` synthetic training step: `18.6k → 33.0k tok/s` (**`1.77×`**), peak VRAM `7,463 → 5,315 MB` (`-29%`).
-  - `SU(2) + 3-Tier` synthetic training step: `653.7 → 274.3 ms/step` (**`2.38×`**, `12.5k → 29.9k tok/s`), peak VRAM `11,807 → 5,547 MB` (**`-53%`**) — vs. Llama-style + Fast 3-Tier at `41.4k tok/s` (`5,438 MB`).
-  - `T = 2048` attention fwd+bwd: `2.28×` faster than unfused PyTorch (`110ms` vs `250ms`) with **`81×` less VRAM** (`93.3 MB` vs `7,594 MB`; `27%` below PyTorch SDPA's `128 MB`), though PyTorch SDPA remains `11.9×` faster in isolated micro-attention latency (`9.25ms`).
+- **Controlled T4 Benchmark (`experiments/bench_triton_su2.py`, verified against the released underflow-safe kernels):**
+  - Pure `SU(2)` synthetic training step: `446.3 → 369.1 ms/step` (**`1.21×`**, `18.4k → 22.2k tok/s`), peak VRAM `7,462 → 5,257 MB` (`-30%`).
+  - `SU(2) + 3-Tier` synthetic training step: `663.0 → 400.9 ms/step` (**`1.65×`**, `12.4k → 20.4k tok/s`), peak VRAM `11,807 → 5,494 MB` (**`-53%`**) — vs. Llama-style + Fast 3-Tier at `39.2k tok/s` (`5,442 MB`).
+  - `T = 2048` attention fwd+bwd: **`81×` less VRAM** (`93.3 MB` vs `7,594 MB` unfused; `27%` below PyTorch SDPA's `128 MB`) with fast forward (`22.0ms`), while underflow-safe backward makes total isolated fwd+bwd latency (`351ms`) slower than unfused (`250ms`) and PyTorch SDPA (`9.40ms`) on T4.
 
 ![Triton Benchmark](results/triton_bench.png)
 

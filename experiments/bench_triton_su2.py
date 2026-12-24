@@ -71,7 +71,7 @@ def verify_kernels():
         k0 = F.normalize(torch.randn(B, H, T, D, device=device, dtype=dtype), dim=-1)
         v0 = torch.randn(B, H, T, D, device=device, dtype=dtype)
         rates0 = torch.linspace(0.01, 0.5, H, device=device, dtype=torch.float32)
-        powers0 = torch.tensor([1.2, 2.0, 3.0, 4.0, 5.0, 6.5], device=device, dtype=torch.float32)
+        powers0 = torch.tensor([1.5, 2.5, 3.5, 4.5, 6.0, 8.0], device=device, dtype=torch.float32)
         go = torch.randn_like(v0)
 
         q1, k1, v1, r1, p1 = [t.detach().clone().requires_grad_(True) for t in (q0, k0, v0, rates0, powers0)]
@@ -143,6 +143,42 @@ def verify_kernels():
     print(f"  [FastEpisodicCopy] max_diff = {copy_diff:.2e}")
     assert copy_diff < 1e-5
     results["fast_copy_diff"] = copy_diff
+
+    # --- Test D: Adversarial FP16 underflow (q.k=-0.8, p=8.0) & Irregular T fwd+bwd ---
+    for T_adv in (1, 64):
+        qa = torch.zeros(1, 1, T_adv, 48, device=device, dtype=torch.float16)
+        ka = torch.zeros(1, 1, T_adv, 48, device=device, dtype=torch.float16)
+        qa[..., 0] = 1.0; ka[..., 0] = -0.8; ka[..., 1] = 0.6
+        va = torch.ones(1, 1, T_adv, 48, device=device, dtype=torch.float16)
+        ra = torch.zeros(1, device=device); pa = torch.tensor([8.0], device=device)
+        a1 = [t.clone().requires_grad_(True) for t in (qa, ka, va, ra, pa)]
+        a2 = [t.clone().requires_grad_(True) for t in (qa, ka, va, ra, pa)]
+        o1 = ref_su2_quartic_attn(*a1); o2 = triton_su2_quartic_attn(*a2)
+        goa = torch.ones_like(o1); o1.backward(goa); o2.backward(goa)
+        df = (o1.float() - o2.float()).abs().max().item()
+        dv = (a1[2].grad.float() - a2[2].grad.float()).abs().max().item()
+        assert df < 1e-3 and dv < 1e-3, (T_adv, df, dv)
+        results[f"adv_underflow_T{T_adv}"] = {"fwd_diff": df, "dv_diff": dv}
+
+    max_ir_fwd, max_ir_dq, max_ir_dk, max_ir_dv = 0.0, 0.0, 0.0, 0.0
+    for T_ir in (1, 31, 32, 33, 63, 64, 65, 255, 257, 513):
+        q0 = F.normalize(torch.randn(2, 6, T_ir, 48, device=device, dtype=torch.float32), dim=-1)
+        k0 = F.normalize(torch.randn(2, 6, T_ir, 48, device=device, dtype=torch.float32), dim=-1)
+        v0 = torch.randn(2, 6, T_ir, 48, device=device, dtype=torch.float32)
+        r0 = torch.linspace(0.0, 0.4, 6, device=device)
+        p0 = torch.tensor([1.5, 2.5, 3.5, 4.5, 6.0, 8.0], device=device)
+        g0 = torch.randn_like(v0)
+        a1 = [t.clone().requires_grad_(True) for t in (q0, k0, v0, r0, p0)]
+        a2 = [t.clone().requires_grad_(True) for t in (q0, k0, v0, r0, p0)]
+        o1 = ref_su2_quartic_attn(*a1); o2 = triton_su2_quartic_attn(*a2)
+        o1.backward(g0); o2.backward(g0)
+        max_ir_fwd = max(max_ir_fwd, (o1 - o2).abs().max().item())
+        max_ir_dq = max(max_ir_dq, (a1[0].grad - a2[0].grad).abs().max().item())
+        max_ir_dk = max(max_ir_dk, (a1[1].grad - a2[1].grad).abs().max().item())
+        max_ir_dv = max(max_ir_dv, (a1[2].grad - a2[2].grad).abs().max().item())
+    assert max_ir_fwd < 2e-4 and max_ir_dq < 2e-3 and max_ir_dk < 2e-3 and max_ir_dv < 2e-4
+    results["irregular_T_fp32"] = {"fwd": max_ir_fwd, "dq": max_ir_dq, "dk": max_ir_dk, "dv": max_ir_dv}
+    print(f"  [Irregular T=1..513 FP32 fwd+bwd] { {k: round(v, 6) for k, v in results['irregular_T_fp32'].items()} }")
     print("  ALL EXACTNESS CHECKS PASSED!")
     return results
 
@@ -489,8 +525,8 @@ if __name__ == "__main__":
     u_ms = [attn_scaling[t]["unfused_ms"] if attn_scaling[t]["unfused_ms"] is not None else np.nan for t in Ts]
     t_ms = [attn_scaling[t]["triton_ms"] for t in Ts]
     s_ms = [attn_scaling[t]["sdpa_ms"] for t in Ts]
-    axes[0].plot(Ts, u_ms, marker="s", linewidth=2, color="tab:gray", label="Unfused PyTorch Quartic SU(2)")
-    axes[0].plot(Ts, t_ms, marker="o", linewidth=2.5, color="tab:red", label="Fused Triton Flash-Quartic SU(2)")
+    axes[0].plot(Ts, u_ms, marker="s", linewidth=2, color="tab:gray", label="Unfused PyTorch Power-Law SU(2)")
+    axes[0].plot(Ts, t_ms, marker="o", linewidth=2.5, color="tab:red", label="Fused Triton Power-Law SU(2)")
     axes[0].plot(Ts, s_ms, marker="^", linewidth=2, linestyle="--", color="tab:blue", label="PyTorch Causal SDPA (Llama-style)")
     axes[0].set_title("Attention Fwd+Bwd Latency vs Context Length (T4, FP16)")
     axes[0].set_xlabel("Sequence Length T")
@@ -512,7 +548,7 @@ if __name__ == "__main__":
     speeds = [full_models[n]["k_tok_per_s"] for n in names]
     colors = ["#999999", "#17becf", "#1f77b4", "#c77c7c", "#d62728", "#9467bd"]
     bars = axes[1].bar(short_names, speeds, color=colors, alpha=0.92)
-    axes[1].set_title("Full 20.5M-Param Training Throughput (B=32, T=256, T4)")
+    axes[1].set_title("Synthetic 20.5M-Param Training Step Throughput (B=32, T=256, T4)")
     axes[1].set_ylabel("Throughput (k tok/s, higher is better)")
     axes[1].grid(axis="y", alpha=0.3)
     for bar, v in zip(bars, speeds):

@@ -45,18 +45,18 @@ When we added the **same strictly causal 3-tier memory** (slow multi-timescale E
 
 ---
 
-## 3. Fused Triton Kernels: `2.38×` Throughput & `-53%` Peak VRAM
+## 3. Fused Triton Kernels: `1.65×` Throughput & `-53%` Peak VRAM
 
 Unfused PyTorch materialized multiple `(B, H, T, T)` FP32 attention tensors and a `1.65 GB` dense `(B, T, 50257)` copy buffer. We wrote three GPU primitives in [`llg_spinor/triton_su2.py`](../llg_spinor/triton_su2.py):
 
-1. **`triton_su2_quartic_attn`**: Tiled causal power-law attention with online `log2` row-max shifting (preventing FP16 underflow even at `sim=0.1, p=8`, verified to `0.00` at `T=1` and `2.44e-4` = 1 FP16 ULP at `T=64`) and $O(T)$ HBM memory.
+1. **`triton_su2_quartic_attn`**: Tiled causal power-law attention with online `log2` row-max shifting (preventing FP16 underflow even at `sim=0.1, p=8`, verified to `0.00` at `T=1` and `2.44e-4` = 1 FP16 ULP at `T=64`, plus irregular `T=1..513` FP32 fwd+bwd gradients to `≤3.6e-5`) and $O(T)$ HBM memory.
 2. **`triton_su2_spinor_step`**: Register-fused unit-quaternion left rotation + common phase rotation + normalized tangent retraction with a recomputing single-pass backward.
-3. **`fast_episodic_copy_add`**: Duplicate-aggregating sparse scatter-add eliminating the dense `(B, T, V)` copy distribution (`O(BT²)` auxiliary memory, `O(BT³)` compute).
+3. **`fast_episodic_copy_add`**: Duplicate-aggregating sparse scatter-add eliminating the dense `(B, T, V)` copy distribution (`O(BT²)` auxiliary memory, `O(BT³)` compute, strictly FP32 `bmm`).
 
-In matched synthetic training-step benchmarks on a T4 (`B=32, T=256`, FP16 AMP):
-- Pure `SU(2)`: **`18.6k → 33.0k tok/s` (`1.77×`)**, peak VRAM `-29%` (`7,463 → 5,315 MB`).
-- `SU(2) + 3-Tier`: **`653.7 → 274.3 ms/step` (`2.38×`, `12.5k → 29.9k tok/s`)**, peak VRAM **`-53%`** (`11,807 → 5,547 MB`), vs. Llama-style + Fast 3-Tier at `41.4k tok/s`.
-- At `T = 2048`, fused Triton attention used **`93.3 MB` vs `7,594 MB` unfused (`81×` less VRAM, `27%` below PyTorch SDPA's `128 MB`)**, though PyTorch causal SDPA remains `11.9×` faster in isolated micro-attention latency (`9.25ms` vs `110ms`).
+In matched synthetic training-step benchmarks on a T4 (`B=32, T=256`, FP16 AMP, verified on the released kernels):
+- Pure `SU(2)`: **`18.4k → 22.2k tok/s` (`1.21×`)**, peak VRAM `-30%` (`7,462 → 5,257 MB`).
+- `SU(2) + 3-Tier`: **`663.0 → 400.9 ms/step` (`1.65×`, `12.4k → 20.4k tok/s`)**, peak VRAM **`-53%`** (`11,807 → 5,494 MB`), vs. vanilla-RoPE Llama-style + Fast 3-Tier at `39.2k tok/s`.
+- At `T = 2048`, fused Triton attention used **`93.3 MB` vs `7,594 MB` unfused (`81×` less VRAM, `27%` below PyTorch SDPA's `128 MB`)** with `22.0ms` forward, trading Turing backward register pressure (`351ms` total vs `250ms` unfused / `9.4ms` SDPA) for underflow safety and linear memory.
 
 ![Triton Benchmark](../results/triton_bench.png)
 
@@ -81,7 +81,7 @@ Scoring the **exact same 20,480 target tokens** under prefix lengths `T = 256, 5
 | **`M3. Llama + Decay + 3T`** | **`132.43`** | **`124.29`** | **`124.30`** | **`124.30`** | **`-6.1%`** (**best overall!**) |
 | `M4. Llama No-Decay (RoPE) + 3T` | `154.50` | `172.86` | `258.66` | `398.47` | `+157.9%` |
 
-- **Distance decay—not `SU(2)` geometry alone—is what turns `8×` extrapolation flat.** Giving Llama the exact same learned per-head `-r_h(i - j)` bias not only locked it flat through `T = 2048`, it also slashed Llama's perplexity by **`-22` to `-24` ppl** across every length (`124.3` vs `147.9` at `T = 2048`)!
+- **Distance decay—not `SU(2)` geometry alone—is what turns `8×` extrapolation flat.** Giving Llama the exact same learned per-head `-r_h(i - j)` bias not only locked it flat through `T = 2048`, it also cut Llama's perplexity by `-22.1` ppl at `T = 256` (`154.5 → 132.4`) and up to `-274.2` ppl at `T = 2048` (`398.5 → 124.3`), staying `23.1–23.6` ppl ahead of `SU(2) + Decay` across every length!
 - **Geometry still had a real secondary effect:** with decay turned OFF in both models (`M2` vs `M4`), `SU(2)` degraded `+52%` while vanilla-RoPE Llama blew up `+158%`.
 
 ![Round 8 2x2 Length Isolation](../results/r8_length_isolation.png)
@@ -96,9 +96,10 @@ Fixing activation quantization to strictly causal per-token scaling (`amax(dim=-
 | `M4. Llama (RoPE) + 3T` | `151.05` | `160.25` (`+9.20`) | `146.59` | `160.91` | `+14.32` (`+9.8%`) |
 | `M3. Llama + Decay + 3T` | `129.38` | `138.59` (`+9.21`) | `126.42` | `142.03` | `+15.61` (`+12.3%`) |
 
-Once the leaky global `amax()` bug was removed, **a genuinely clean geometric win emerged:**
-- `SU(2)`'s unit-quaternion block inputs (`qkv` and `ffn_in`) stay pinned at exact `max/RMS = 2.00` vs `4.70–5.15` for Llama-style (while the unconstrained SwiGLU intermediate hits `35–39` in both).
-- As a result, **`SU(2)` lost less than half as much perplexity under both post-hoc `W4A4` (`+4.19` vs `+9.20`) and paired `W2A4` QAT (`+5.2%` vs `+9.8%`–`12.3%`)**, overtaking vanilla-RoPE Llama (`M4`) outright in both `W4A4` (`156.17` vs `160.25`) and `W2A4` QAT (`156.81` vs `160.91`)—even though `Llama + Decay` (`M3`) starts so far ahead in FP16 that it still holds the lowest absolute `W2A4` perplexity (`142.03`).
+Once the leaky global `amax()` bug was removed, **a nuanced quantization pattern emerged:**
+- `SU(2)`'s unit-quaternion block inputs (`qkv` and `ffn_in`) stay pinned at exact `max/RMS = 2.00` vs `4.70–5.15` for Llama-style (while `proj` reaches `8.28` vs `9.01–9.38` and the unconstrained SwiGLU intermediate hits `39.3` vs `34.8–35.8`).
+- In *post-hoc* `W2A4` (no QAT), `SU(2)` degraded worse (`414.92` vs `206.22–263.44`).
+- In **post-hoc `W4A4`** and **paired `W2A4` QAT**, however, **`SU(2)` incurred roughly half the perplexity penalty (`+4.19` vs `+9.20` PPL at `W4A4`; `+5.2%` vs `+9.8%`–`12.3%` at `W2A4` QAT vs FP16 continuation)**, overtaking vanilla-RoPE Llama (`M4`) in both `W4A4` (`156.17` vs `160.25`) and `W2A4` QAT (`156.81` vs `160.91`)—while `Llama + Decay` (`M3`) still held the lowest absolute `W2A4` perplexity (`142.03`) due to its FP16 lead. (Since Round 8B compares full architectures, this observation does not isolate quaternion geometry as the sole cause.)
 
 ![Round 8 Strictly Causal Quantization](../results/r8_causal_quant.png)
 
@@ -108,4 +109,4 @@ Once the leaky global `amax()` bug was removed, **a genuinely clean geometric wi
 
 1. **You can drop softmax and additive residual FFNs** and land within `0.028` nats of a matched vanilla-RoPE Llama-style baseline (`152.9` vs `148.7` ppl) using unit-quaternion updates and learned power-law attention.
 2. **Don't skip controls:** our exciting `8×` extrapolation win against vanilla RoPE turned out to be mostly **learned distance decay**—which also made Llama `23.6` ppl stronger when we gave Llama the same bias.
-3. **Where unit-quaternion geometry genuinely shines under strict controls:** keeping block-input activations bounded at `max/RMS = 2.00` **cut strictly causal `W4A4` post-hoc and `W2A4` QAT degradation roughly in half** (`+5.2%` vs `+9.8%–12.3%`), while damping no-decay length blowup by ~3× (`+52%` vs `+158%`).
+3. **Where `SU(2)` showed a real advantage under strict controls:** under block-linear fake quantization (`20.6%` of params, zero leakage), `SU(2)` suffered worse post-hoc `W2A4` (`414.9` vs `206–263`) but roughly half the perplexity penalty in post-hoc `W4A4` (`+4.19` vs `+9.20` PPL) and paired `W2A4` QAT (`+5.2%` vs `+9.8%–12.3%`), while damping no-decay length blowup by ~3× (`+52%` vs `+158%`).

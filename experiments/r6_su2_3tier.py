@@ -2,8 +2,8 @@
 Apples-to-apples with Rounds 4B & 5 on WikiText-103 GPT-2 BPE (vocab=50,257, ctx=256, 1500 steps = 12.3M tok).
 
 Tests the exact hints mined from @cirnosad & @doutorjoaovitor's X screenshots:
-  6A. Pure Complex SU(2) Spinors (unit quaternions / C^2 spinors with complex (omega, gamma),
-      4D SU(2) Spinor-RoPE, learnable p_h, SwiGLU spinor-torque, ZERO softmax, ZERO MLPs, 20.45M params)
+  6A. Pure Unit-Quaternion SU(2) Spinors (unit quaternions with real trainable (omega, omega0, gamma),
+      4D SU(2) Spinor-RoPE, learnable p_h, SwiGLU-generated local spinor field, no softmax, no additive FFN residual, 20.45M params)
       -> direct test of SU(2) vs Round 5A's S^2 (187.3 ppl) and Round 4B's Modern Llama (162.8 ppl).
   6B. Complex SU(2) + 3-Tier Memory:
       - Tier 1: Fast Complex SU(2) spinor core
@@ -305,7 +305,7 @@ class ComplexSU2Block(nn.Module):
         self.omega1 = nn.Parameter(1.2 * s1)
         self.omega0_1 = nn.Parameter(0.5 * torch.randn(1, 1, self.n_spinors, 1))
 
-        # SwiGLU-style multiplicative spinor-torque inside SU(2) step (ZERO Euclidean MLP!)
+        # SwiGLU-generated local spinor field inside SU(2) step (no additive Euclidean FFN residual)
         self.sf_w12 = nn.Linear(d_model, 2 * swiglu_hidden, bias=False)
         self.sf_w3 = nn.Linear(swiglu_hidden, d_model, bias=False)
         self.raw_gamma2 = nn.Parameter(torch.full((1, 1, self.n_spinors, 1), 0.55))
@@ -549,9 +549,9 @@ if __name__ == "__main__":
         return model, hist, wall, (steps * BS * BLOCK) / wall
 
     configs = [
-        ("6A. Complex SU(2) Spinor (Pure Neural, No Softmax/MLP)", dict(arch="su2", use_3tier=False)),
-        ("6B. Complex SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)", dict(arch="su2", use_3tier=True)),
-        ("6C. Modern Llama + 3-Tier Memory (Fair Control)", dict(arch="llama", use_3tier=True)),
+        ("6A. Unit-Quaternion SU(2) Spinor (No Softmax, SwiGLU Field)", dict(arch="su2", use_3tier=False)),
+        ("6B. Unit-Quaternion SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)", dict(arch="su2", use_3tier=True)),
+        ("6C. Llama-style + 3-Tier Memory (Fair Control)", dict(arch="llama", use_3tier=True)),
     ]
 
     models, hists, summary = {}, {}, {}
@@ -592,10 +592,10 @@ if __name__ == "__main__":
             ids = torch.cat([ids, nxt], dim=1)
         return enc.decode(ids[0].tolist())
 
-    print("\n--- Sample: 6A Pure Complex SU(2) Spinor ---")
-    print(gen(models["6A. Complex SU(2) Spinor (Pure Neural, No Softmax/MLP)"]))
-    print("\n--- Sample: 6B Complex SU(2) + 3-Tier Memory ---")
-    print(gen(models["6B. Complex SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)"]))
+    print("\n--- Sample: 6A Pure Unit-Quaternion SU(2) Spinor ---")
+    print(gen(models["6A. Unit-Quaternion SU(2) Spinor (No Softmax, SwiGLU Field)"]))
+    print("\n--- Sample: 6B Unit-Quaternion SU(2) + 3-Tier Memory ---")
+    print(gen(models["6B. Unit-Quaternion SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)"]))
 
     # Plot Round 6 vs Round 4B & Round 5A references
     fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.4))
@@ -620,10 +620,10 @@ if __name__ == "__main__":
     ppls = [
         224.22,
         187.31,
-        summary["6A. Complex SU(2) Spinor (Pure Neural, No Softmax/MLP)"]["val_ppl_clean"],
+        summary["6A. Unit-Quaternion SU(2) Spinor (No Softmax, SwiGLU Field)"]["val_ppl_clean"],
         162.77,
-        summary["6B. Complex SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)"]["val_ppl_clean"],
-        summary["6C. Modern Llama + 3-Tier Memory (Fair Control)"]["val_ppl_clean"],
+        summary["6B. Unit-Quaternion SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)"]["val_ppl_clean"],
+        summary["6C. Llama-style + 3-Tier Memory (Fair Control)"]["val_ppl_clean"],
     ]
     colors = ["#7f7f7f", "#2ca02c", "#17becf", "#1f77b4", "#d62728", "#9467bd"]
     bars = axes[1].bar(labels, ppls, color=colors, alpha=0.9)

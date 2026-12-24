@@ -129,8 +129,9 @@ def fast_episodic_copy_add(
     is_first = ~has_earlier  # (B, T-1)
     # Routing matrix M[b, j, k] = 1 iff cand[b, j] == cand[b, k] and k is the first occurrence
     M = (eq & is_first.unsqueeze(1)).float()  # (B, T-1, T-1)
-    agg_probs = torch.bmm(probs_j.float(), M)  # (B, T, T-1) in FP32 to avoid AMP precision drop
-    boost = (g_copy.float() * torch.log1p(20.0 * agg_probs)).to(logits.dtype)
+    with torch.amp.autocast(device_type=logits.device.type, enabled=False):
+        agg_probs = torch.bmm(probs_j.float(), M)  # (B, T, T-1) strictly FP32 even inside AMP
+        boost = (g_copy.float() * torch.log1p(20.0 * agg_probs)).to(logits.dtype)
     return logits.scatter_add(2, cand.unsqueeze(1).expand(B, T, T - 1), boost)
 
 
