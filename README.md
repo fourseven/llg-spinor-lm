@@ -1,29 +1,43 @@
-# `llg-spinor-lm`: Landau–Lifshitz–Gilbert & Complex $SU(2)$ Spinor Language Models
+# `llg-spinor-lm`: LLG-Inspired & Unit-Quaternion (`SU(2)`) Language Models
 
-Empirical GPU study (7 rounds on Tesla T4, ~8.7 Colab compute units total) + **fused Triton kernels** testing whether continuous-time micromagnetics (**Landau–Lifshitz–Gilbert** / **Complex $SU(2)$ spinor dynamics**) can replace softmax and Euclidean MLPs in language models—benchmarked honestly against a modern **RoPE + SwiGLU + FlashAttention Llama** baseline with fair controls.
+An 8-round empirical GPU study (Tesla T4) + **fused Triton kernels** exploring language models whose hidden states evolve through Landau–Lifshitz–Gilbert (LLG)-inspired rotations and unit-quaternion (`SU(2)`) updates, compared honestly against a matched **Llama-style Transformer (RoPE + SwiGLU + PyTorch causal SDPA)** with fair controls.
 
-![Round 7 Triple Showdown](results/r7_showdowns.png)
+> **Architecture note:** Our best spinor architecture uses **softmax-free power-law attention with learned per-head distance decay** and a **SwiGLU network that generates a local spinor field** driving norm-preserving unit-quaternion updates (i.e., **no additive Euclidean FFN residual**, *not* MLP-free—the SwiGLU field network holds ~2/3 of block weights, matching Llama's FFN parameter budget).
 
-## Headline Findings (20.5M-Param 50k-Vocab WikiText-103 BPE)
+![Round 8 2x2 Length-Extrapolation Isolation](results/r8_length_isolation.png)
 
-| Regime | Complex `SU(2)` Spinor (Zero Softmax / Zero MLP) | Modern Llama (`RoPE + SwiGLU`) | Verdict |
-| --- | :---: | :---: | --- |
-| **Pure Neural (`ctx=256`, 20.5M)** | `179.5` ppl (`S_act = 2.00`) | **`162.8` ppl** | Llama wins clean ID (`-0.098` nats); `SU(2)` beats `S²` (`187.3`) & Bloch-ball LLB (`198.0`) |
-| **With Identical 3-Tier Memory (`ctx=256`)** | `152.9` ppl (`S_act = 2.00`) | **`148.7` ppl** (`S_act = 8.38`) | Within `0.028` nats (`<0.6%` relative loss); `SU(2)` gains ~2× more from 3-Tier |
-| **Zero-Shot 8× Length Extrapolation (`T=2048`)** | **`139.9` tail ppl** *(improves!)* | `306.1` tail ppl *(+117%)* | **`SU(2) + 3-Tier` wins by `2.19×`** (zero YaRN / zero fine-tuning) |
-| **Extreme `W2A4` QAT (2-bit W, 4-bit A, 250 steps)** | **`166.3` ppl** (`+13.1` vs FP16) | `175.2` ppl (`+26.9` vs FP16) | **`SU(2) + 3-Tier` overtakes Llama by `-8.9` ppl** |
-| **16-Pair Associative Recall (Zero Softmax)** | **`100.0%`** (`p=4`, `99.8%` noisy) | `~8%` (`p=1` bilinear) | Quartic polynomial sharpening ($p \approx 4$) solves recall without softmax |
-| **16-Layer Deep Rank Stability (MLP-free)** | **`+32%` min eff. rank** (`63.4` vs `48.1`) | Overdamped ($\gamma=0$) collapses | Underdamped Larmor precession resists rank collapse |
-| **Weight-Tied Depth Unrolling (`K = 6 → 48`)** | **Lyapunov $\lambda_L = -0.415$** *(flat)* | $\lambda_L = 0.000$ *(drifts)* | Exact fixed-point contraction on $\mathbb{S}^3$ |
+## Headline Results (WikiText-103 BPE, 12.288M Sampled Tokens, Single Seed)
+
+### 1. Matched `SU(2)` Spinor vs. Llama-Style Comparisons (20.5M Neural / 28.96M Total w/ 3-Tier Memory)
+
+| Experiment | `SU(2)` Spinor | Llama-Style (Vanilla RoPE) | Llama-Style (+ Same Distance Decay) | Takeaway |
+| --- | :---: | :---: | :---: | --- |
+| **Pure Neural (`ctx=256`, R4/R6)** | `179.54` ppl | **`162.77` ppl** | — | Llama-style wins clean ID (`-0.098` nats); `SU(2)` beats `S²` (`187.31`) & variable-radius (`198.02`) |
+| **With 3-Tier Memory (`ctx=256`, R6)** | `152.89` ppl | **`148.69` ppl** | — | Gap narrows to `0.028` nats (`<0.6%` CE) |
+| **2×2 Length Isolation (`T=256`, R8A)** | `155.52` | `154.50` | **`132.43`** | Adding learned distance decay to Llama gives a `-22.1` ppl ID boost |
+| **2×2 Length Isolation (`T=2048` fixed targets, R8A)** | **`147.94`** *(no-decay: `263.96`)* | `398.47` *(+158%)* | **`124.30`** | **Learned distance decay drives flat `8×` extrapolation**; without decay, `SU(2)` degrades `+52%` vs Llama `+158%` |
+| **Strictly Causal `W4A4` Post-Hoc (R8B)** | **`156.17`** (`+4.19`) | `160.25` (`+9.20`) | **`138.59`** (`+9.21`) | `SU(2)` cuts `W4A4` degradation in half; overtakes vanilla-RoPE Llama post-hoc |
+| **Strictly Causal `W2A4` QAT vs FP16 Cont (R8B)** | **`156.81`** (**`+7.80` / `+5.2%`**) | `160.91` (`+14.32` / `+9.8%`) | **`142.03`** (`+15.61` / `+12.3%`) | `SU(2)` cuts `W2A4` QAT cost roughly in half vs both Llama variants and overtakes vanilla-RoPE Llama |
+
+*Quantization scope (Exp 8B):* Strictly causal per-token activation scaling (`amax(dim=-1, keepdim=True)`, verified `0.0` prefix/batch leakage) and per-channel ternary/4-bit fake-quantization on the `5.97M` block-linear weights (`20.62%` of total params); embeddings, output head, norms, and memory remain floating-point. Block-input `max/RMS` ratios entering `qkv`/`ffn_in` are `2.00` for `SU(2)` vs `4.70–5.15` for Llama-style, while intermediate SwiGLU products (`silu(x1)*x2`) remain unconstrained in both (`39.3` vs `34.8–35.8`).
+
+![Round 8 Strictly Causal Quantization](results/r8_causal_quant.png)
+
+### 2. Earlier 3D Spin (`S²`) Exploratory Ablations (TinyShakespeare / Synthetic, Single Seed)
+
+- **16-Layer MLP-Free Precession (Round 2B):** Underdamped precession ($|\gamma|/\lambda \approx 1.4$) raised minimum effective rank from `48.1` to `63.4` (`+32%`) and improved validation loss (`2.038 → 1.980`) vs. zero-precession ($\gamma=0$) `S²` LLG.
+- **Softmax-Free 16-Pair Associative Recall (Round 3A):** Fixed quartic (`p=4`) `S²` LLG reached `100.0%` accuracy across 16 key-value pairs where bilinear (`p=1`) stayed near the `~8.3%` chance floor. *(Note: did not replicate under Round 4A's changed init/no-warmup setup, where both Llama and LLG stayed at `~8%`.)*
+- **Noisy-QAT Self-Adaptation (Rounds 4B & 5C):** Training `S²` and variable-radius models with simulated Gaussian field noise (`σ=0.20`) and ternary weights improved robustness to the same injected noise (`424.6 → 330.1` and `671.9 → 386.5` ppl).
 
 ## Fused Triton Kernels (`llg_spinor/triton_su2.py`)
 
-Because quartic spinor attention scores $s_{ij} = \left(\frac{1 + \langle q_i, k_j\rangle}{2}\right)^{p_h} e^{-r_h (i-j)} \in [0, 1]$ are inherently bounded, **Flash-style tiled Triton quartic attention needs zero online softmax max-rescaling**.
-
-- `triton_su2_quartic_attn`: Tiled causal forward + deterministic zero-atomic dKV/dQ backward using hardware SFU `log2`/`exp2` and Tensor Core `tl.dot`. **`2.28×` faster and `81×` less VRAM (`93 MB` vs `7.6 GB`) at `T = 2048`**, even 27% less VRAM than PyTorch SDPA (`128 MB`).
-- `triton_su2_spinor_step`: Single-pass register-fused `SU(2)` Cayley rotor + $U(1)$ Hopf phase + $\mathbb{S}^3$ tangent retraction + recomputing backward.
-- `fast_episodic_copy_add`: Bit-exact (`max_diff = 0.00`) zero-vocab-allocation sparse scatter-add for Episodic Copy Radar.
-- **Real training impact (`6B` 1500 steps on T4):** **`3.49×` faster wall clock** (`457s` vs `1,597s`, identical `153.0` ppl) and **`53%` less peak VRAM** (`11.8 GB → 5.5 GB`).
+- **`triton_su2_quartic_attn`**: Tiled causal power-law spinor attention with online `log2` row-max shifting (eliminating FP16 underflow even at `sim=0.1, p=8`), IEEE FP32 precision option, $O(T)$ HBM memory, and zero-atomic dQ/dK/dV writes (atomic reductions on per-head rate/power gradients).
+- **`triton_su2_spinor_step`**: Single-pass register-fused unit-quaternion left rotation + common $U(1)$ phase rotation + $\mathbb{S}^3$ normalized tangent retraction + recomputing backward.
+- **`fast_episodic_copy_add`**: Duplicate-aggregating scatter-add avoiding the dense `(B, T, V)` FP32 copy distribution (`O(B T²)` auxiliary memory, `O(B T³)` bmm compute).
+- **Controlled T4 Benchmark (`experiments/bench_triton_su2.py`):**
+  - Pure `SU(2)` synthetic training step: `18.6k → 33.0k tok/s` (**`1.77×`**), peak VRAM `7,463 → 5,315 MB` (`-29%`).
+  - `SU(2) + 3-Tier` synthetic training step: `653.7 → 274.3 ms/step` (**`2.38×`**, `12.5k → 29.9k tok/s`), peak VRAM `11,807 → 5,547 MB` (**`-53%`**) — vs. Llama-style + Fast 3-Tier at `41.4k tok/s` (`5,438 MB`).
+  - `T = 2048` attention fwd+bwd: `2.28×` faster than unfused PyTorch (`110ms` vs `250ms`) with **`81×` less VRAM** (`93.3 MB` vs `7,594 MB`; `27%` below PyTorch SDPA's `128 MB`), though PyTorch SDPA remains `11.9×` faster in isolated micro-attention latency (`9.25ms`).
 
 ![Triton Benchmark](results/triton_bench.png)
 
@@ -33,35 +47,37 @@ Because quartic spinor attention scores $s_{ij} = \left(\frac{1 + \langle q_i, k
 llg-spinor-lm/
 ├── llg_spinor/
 │   ├── __init__.py
-│   └── triton_su2.py          # Fused Triton kernels + PyTorch references
+│   └── triton_su2.py                 # Fused Triton kernels + PyTorch references
 ├── experiments/
-│   ├── bench_triton_su2.py    # Exactness (1e-6) + T=256..2048 speed/VRAM benchmark
-│   ├── r2a_spintronic.py      # Round 2A: Killing softmax + 2-bit/noise QAT
-│   ├── r2b_deep_precession.py # Round 2B: 16L precession vs rank collapse
-│   ├── r2c_anisotropy.py      # Round 2C: Replacing MLPs inside LLG
-│   ├── r3a_recall.py          # Round 3A: 16-pair Associative Recall (p=4)
-│   ├── r3b_unified_lm.py      # Round 3B: Unified TinyShakespeare LM showdown
-│   ├── r4_modern_showdown.py  # Round 4: 20.5M WikiText-103 BPE vs Modern Llama
-│   ├── r5_llb_larmor.py       # Round 5: 3D Larmor-RoPE + Strict S² vs Bloch-Ball LLB
-│   ├── r6_su2_3tier.py        # Round 6: Complex SU(2) + 3-Tier Memory + Fair Control
-│   ├── r7_showdowns.py        # Round 7: W2A4 QAT + 8x Length Extrap + Looped Depth
+│   ├── bench_triton_su2.py           # Exactness + T=256..2048 speed/VRAM benchmark
+│   ├── r2_common.py                  # Shared utilities for Rounds 2 & 3
+│   ├── r2a_spintronic.py             # Round 2A: Softmax-free & noisy QAT ablations
+│   ├── r2b_deep_precession.py        # Round 2B: 16L MLP-free precession vs rank collapse
+│   ├── r2c_anisotropy.py             # Round 2C: Token-local spin fields
+│   ├── r3a_recall.py                 # Round 3A: 16-pair Associative Recall (p=4)
+│   ├── r3b_unified_lm.py             # Round 3B: TinyShakespeare LM comparison
+│   ├── r4_modern_showdown.py         # Round 4: 20.5M WikiText-103 BPE vs Llama-style
+│   ├── r5_llb_larmor.py              # Round 5: Rotary encoding + strict S² vs variable-r
+│   ├── r6_su2_3tier.py               # Round 6: Complex SU(2) + 3-Tier Memory + control
+│   ├── r7_showdowns.py               # Round 7 (superseded by Round 8; see REPORT.md)
+│   ├── r8_controlled_ablation.py     # Round 8: 2x2 length isolation + causal W2A4 QAT
 │   └── llg_transformer_experiments.ipynb  # Round 1 Colab notebook (incl. gpt2-small probe)
-├── results/                   # All plots (.png) and raw metrics (.json)
+├── results/                          # Clean charts (.png) and raw metrics (.json)
 └── docs/
-    ├── REPORT.md              # Full 7-round technical report with all tables & caveats
-    └── POST.md                # Long-form blog / Substack write-up
+    ├── REPORT.md                     # Full 8-round technical report with all caveats
+    └── POST.md                       # Narrative write-up
 ```
 
-## Quick Start
+## Quick Start (Requires NVIDIA CUDA GPU + Triton for Kernel Benchmarks)
 
 ```bash
-pip install torch triton tiktoken datasets matplotlib numpy
+pip install "torch>=2.4" "triton>=3.0" tiktoken datasets matplotlib numpy
 
-# 1. Verify Triton kernels (fwd+bwd exactness) and run T=256..2048 benchmarks
+# 1. Verify Triton kernels (exactness) and run T=256..2048 benchmarks
 PYTHONPATH=. python experiments/bench_triton_su2.py
 
-# 2. Reproduce Round 7 (W2A4 QAT + 8x Length Extrapolation + Looped Depth, ~19 min on T4)
-PYTHONPATH=. python experiments/r7_showdowns.py
+# 2. Run Round 8 (CUDA gate + 2x2 length isolation + strictly causal W2A4 QAT)
+PYTHONPATH=. python experiments/r8_controlled_ablation.py
 ```
 
 ## Read More

@@ -86,8 +86,8 @@ def fake_quant_act(x: torch.Tensor, bits: int) -> torch.Tensor:
         return x
     xf = x.float()
     qmax = (1 << (bits - 1)) - 1
-    # Per-tensor absmax (standard hardware static/dynamic WxAx quantization)
-    scale = (xf.abs().amax() / qmax).clamp(min=1e-6)
+    # Per-token absmax (strictly causal: depends only on features at (b, t), zero cross-position/batch leakage!)
+    scale = (xf.abs().amax(dim=-1, keepdim=True) / qmax).clamp(min=1e-6)
     q = (xf / scale).round().clamp(-qmax, qmax) * scale
     return (xf + (q - xf).detach()).to(x.dtype)
 
@@ -213,6 +213,8 @@ class FastThreeTierMemory(nn.Module):
 
     def _probs_j(self, idx: torch.Tensor) -> torch.Tensor:
         B, T = idx.shape
+        if T <= 1:
+            return torch.zeros((B, T, 0), device=idx.device, dtype=torch.float32)
         strict_causal = torch.tril(torch.ones(T, T, device=idx.device, dtype=torch.bool), diagonal=-1)
         eq1 = (idx.unsqueeze(2) == idx.unsqueeze(1)) & strict_causal.unsqueeze(0)
         eq2 = eq1 & F.pad(eq1[:, :-1, :-1], (1, 0, 1, 0), value=False)
@@ -226,9 +228,10 @@ class FastThreeTierMemory(nn.Module):
         return scores[:, :, :-1] / (scores.sum(dim=-1, keepdim=True) + 1.0)
 
     def enrich_and_add_copy(self, idx: torch.Tensor, h: torch.Tensor, lm_head, norm_f):
+        B, T = idx.shape
         x0 = idx.long()
-        x1 = F.pad(x0[:, :-1], (1, 0), value=0)
-        x2 = F.pad(x0[:, :-2], (2, 0), value=0)
+        x1 = F.pad(x0, (1, 0), value=0)[:, :T]
+        x2 = F.pad(x0, (2, 0), value=0)[:, :T]
         mask = self.n_buckets - 1
         h2 = ((x0 * 2654435761) ^ (x1 * 2246822519)) & mask
         h3 = ((h2 * 3266489917) ^ (x2 * 668265263)) & mask
@@ -274,9 +277,9 @@ class TritonSU2Block(nn.Module):
         B, T, S, _ = q_state.shape
         D = self.d_model
         q, k, v = self.qkv(q_state.view(B, T, D)).chunk(3, dim=-1)
-        q = apply_su2_spinor_rope(F.normalize(q.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin)
-        k = apply_su2_spinor_rope(F.normalize(k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin)
         v = v.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        q = apply_su2_spinor_rope(F.normalize(q.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin).to(v.dtype)
+        k = apply_su2_spinor_rope(F.normalize(k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin).to(v.dtype)
 
         rates = F.softplus(self.raw_decay)
         powers = 1.0 + F.softplus(self.raw_power)
@@ -557,7 +560,7 @@ if __name__ == "__main__":
 
     # =========================================================================
     # EXP 7C: Weight-Tied Looped Contracting Attractor (Depth Extrapolation K=6 -> 48)
-    # Multi-Hop Pointer Chasing: graph of 12 edges (node_a -> node_b), query [start_node, HOP_k] -> target_node
+    # Multi-Hop Pointer Chasing: graph of 16 edges (node_a -> node_b), query [start_node, HOP_k] -> target_node
     # Trained at K=6 on 1..4 hops; tested at K=2..48 on 4-hop (ID) and 6-hop (OOD)!
     # =========================================================================
     print("\n================ EXP 7C: Looped Contracting Attractor (Depth K=6 -> 48) ================")
@@ -582,7 +585,7 @@ if __name__ == "__main__":
                 xs[b, 2 * idx_e] = edge_pairs[e_i][0]
                 xs[b, 2 * idx_e + 1] = edge_pairs[e_i][1]
             h_k = fixed_hops if fixed_hops is not None else np.random.randint(1, max_hops + 1)
-            start_pos = np.random.randint(0, n_edges - h_k)
+            start_pos = np.random.randint(0, n_edges - h_k + 1)
             xs[b, 2 * n_edges] = SEP_TOK
             xs[b, 2 * n_edges + 1] = int(chain[start_pos])
             xs[b, 2 * n_edges + 2] = HOP_BASE + h_k

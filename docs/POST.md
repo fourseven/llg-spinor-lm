@@ -1,114 +1,111 @@
-# Are Transformers Just Overdamped Magnets? Seven Rounds of GPU Experiments on LLG & Complex SU(2) Spinor Language Models
+# What Happened When We Replaced Transformer Residual Updates With Spinor Rotations?
 
-It started with a cryptic one-line post on X from `@cirnosad`:
+It started with a one-line post on X from `@cirnosad` claiming a formal link between the **Landau–Lifshitz–Gilbert (LLG)** equation of micromagnetics and Transformers.
 
-> *"I'll write up a formal proof of LLG <=> Transformer\* soon."*
+In an idealized continuous-time model with unit-normalized 3D spins $\mathbf{m}_i \in \mathbb{S}^2$, tangent-projected attention shares its exact mathematical form with the damping component of Landau–Lifshitz dynamics:
 
-In physics, **LLG** is the **Landau–Lifshitz–Gilbert equation**—the 1935/1955 differential equation governing how microscopic magnetic moments $\mathbf{m}_i(t) \in \mathbb{S}^2$ evolve inside a ferromagnet:
+$$-\mathbf{m}_i \times (\mathbf{m}_i \times \mathbf{H}_i) = (I - \mathbf{m}_i\mathbf{m}_i^\top)\mathbf{H}_i$$
 
-$$\frac{d\mathbf{m}_i}{dt} = \underbrace{-\gamma\,(\mathbf{m}_i \times \mathbf{H}_{\text{eff},i})}_{\text{Larmor precession (energy-conserving rotation)}} \;-\; \underbrace{\lambda\,(\mathbf{m}_i \times (\mathbf{m}_i \times \mathbf{H}_{\text{eff},i}))}_{\text{Gilbert damping (tangent-plane energy descent)}}$$
+Real Transformers are much messier—unconstrained residual streams, dense MLPs, multi-head causal masks, and high dimensions where a 3D cross product doesn't directly apply. Instead of arguing theory in the abstract, we used that correspondence as an **architectural design principle** across **8 rounds of T4 GPU experiments**, custom **fused Triton kernels**, and an adversarial peer review that caught two real mistakes in our earlier drafts and pushed us to run the decisive Round 8 controls.
 
-Wait: what does micromagnetics have to do with GPT?
-
-If you normalize token embeddings onto a unit sphere (LayerNorm / RMSNorm), a continuous-time self-attention update projects each token's weighted average of neighbors onto the tangent plane of the sphere: $(I - \mathbf{m}_i\mathbf{m}_i^\top)\mathbf{H}_i = -\mathbf{m}_i \times (\mathbf{m}_i \times \mathbf{H}_i)$. **That is literally the overdamped ($\gamma = 0$) Gilbert damping term of LLG**—a link formalized in the interacting-particle Transformer literature (Geshkovski et al., 2023–2025; Bhattacharjee & Lee, 2026).
-
-Instead of debating the math in the abstract, we spent **8.7 Colab compute units** across **7 rounds of empirical GPU experiments** (plus custom fused Triton kernels) to test every piece of the claim—from 2.7M-param TinyShakespeare and real `gpt2-small` up to 20.5M-param 50k-vocab WikiText-103 BPE against a **modern RoPE + SwiGLU + FlashAttention Llama baseline**, with honest fair controls.
-
-Here is what actually held up, what failed, and the two regimes where a **zero-softmax, zero-MLP Complex `SU(2)` Spinor LM** genuinely beat Modern Llama head-to-head.
+Here is the honest result—what worked, what didn't, and what surprised us once we isolated the confounds.
 
 ---
 
-## 1. What Holds Up in Real `gpt2-small`—and What Breaks Immediately
+## 1. Early `S²` Ablations: Precession and Softmax-Free Attention
 
-Before training anything new, we probed pretrained `gpt2-small` (124M) by measuring how much each Attention and MLP sublayer moves token vectors *tangentially* on the hypersphere vs. radially:
+On four short `gpt2-small` prompts, attention updates had a mean tangential norm fraction of ~0.94, while MLPs produced larger angular displacements across most middle layers—a quick reminder that any model replacing residual updates needs strong token-local nonlinear fields.
 
-- **Attention really is ~94% tangential** (95–99% in Layers 0–7), closely matching Gilbert damping on $\mathbb{S}^{d-1}$.
-- **But MLPs do 1.5–2× more angular work than Attention** across bulk layers (`12–16°` rotation vs. `6–10°`). Any "Transformers = pure LLG" claim that ignores MLPs is missing the majority of the dynamics.
+Two early single-seed findings on TinyShakespeare and synthetic recall motivated scaling up:
 
----
-
-## 2. Turning Precession Back On Resists Rank Collapse
-
-Standard normalized self-attention corresponds to the **overdamped** limit ($\gamma = 0$) of LLG, where every token simply slides downhill toward its neighbors' mean—causing deep representations to collapse toward a single cluster.
-
-In a 16-layer MLP-free ablation on TinyShakespeare (Round 2B), turning on underdamped **Larmor precession** ($|\gamma|/\lambda \approx 1.4$) monotonically beat overdamped LLG on every metric:
-- Better validation loss (`1.980` vs `2.038`),
-- **28% less token collapse** (mean cosine similarity `0.157` vs `0.217`), and
-- **+32% higher minimum effective rank** (`63.4` vs `48.1`).
-- Left unconstrained, the optimizer *pushed* $|\gamma|/\lambda$ upward with depth (`1.34 → 1.48`).
+- **Precession resisted rank collapse in a genuinely MLP-free 16-layer `S²` model (Round 2B):** Turning on underdamped Larmor precession ($|\gamma|/\lambda \approx 1.4$) raised minimum effective rank from `48.1` to `63.4` (`+32%`) and improved validation loss (`2.038 → 1.980`) over zero-precession ($\gamma=0$) `S²` updates.
+- **Quartic sharpening (`p=4`) solved 16-pair associative recall without softmax (Round 3A):** Bounded similarity $((1 + \langle q_i, k_j\rangle)/2)^p e^{-r_h(i-j)}$ hit `100.0%` at `p=4` where bilinear (`p=1`) sat near the `~8.3%` chance baseline. *(Honest caveat: this did not replicate under Round 4A's changed initialization without warmup, where both models remained at ~8%.)*
 
 ---
 
-## 3. Killing Softmax (and Why $p = 4$ Solves Needle-in-a-Haystack Recall)
+## 2. Scaling to WikiText-103 BPE: Our Llama-Style Baseline Won In-Distribution
 
-Global `exp`/`sum` softmax is unnatural for analog/spintronic hardware. Replacing softmax with local **multi-scale exponential magnon decay** ($e^{-r_h \Delta t}$) + bilinear similarity (`p = 1`) actually *beat* Softmax-LLG on TinyShakespeare (`1.644` vs `1.948`), **but failed completely on 16-pair Associative Recall (`~8%` accuracy)** because linear dot-product similarity averages out the needle.
+Moving to 50,257-vocab GPT-2 BPE WikiText-103 (`ctx = 256`, `12.288M` sampled training tokens from the first ~15M tokens, ~20.5M neural parameters), our modern **Llama-style baseline (RoPE + SwiGLU + PyTorch causal SDPA)** won cleanly at the training context (`162.77` ppl).
 
-Raising the bounded similarity to a **quartic polynomial power**—with zero softmax and zero MLPs:
+Iterating on the spinor architecture closed most—but not all—of the pure-neural gap:
 
-$$s_{ij} = \left(\frac{1 + \langle q_i, k_j \rangle}{2}\right)^{p_h} e^{-r_h (i - j)}, \qquad p_h \approx 4$$
+| Pure-Neural Model (`ctx=256`, ~20.5M params) | Val PPL |
+| --- | :---: |
+| `R4 All-LLG` (`S²`, tanh local field, no rotary encoding) | `224.22` |
+| `R5B Variable-Radius` (Bloch-ball inspired, rotary encoding + SwiGLU field) | `198.02` |
+| `R5A Strict S²` (unit 3D spins + rotary encoding + SwiGLU field) | `187.31` |
+| **`R6A Complex SU(2)` (unit quaternions + common $U(1)$ phase + SwiGLU field)** | **`179.54`** |
+| **`R4 Llama-style Transformer` (RoPE + SwiGLU + causal SDPA)** | **`162.77`** |
 
-was the **only** softmax-free architecture to snap to **100.0% accuracy** across all 16 pairs (distances up to 48 tokens), holding **99.8% accuracy** even under $\sigma = 0.20$ thermal Langevin noise. When $p_h$ was made learnable on WikiText-103 BPE (Round 5), all 6 layers converged spontaneously to **$p_h \approx 4.25\text{–}4.40$**.
+Note an important clarification we got wrong in earlier notes: our Rounds 5–8 spinor blocks are **not MLP-free**. They contain a full-sized SwiGLU network (`3.98M` weights across 6 layers) that generates the token-local field driving the unit-quaternion rotation and normalized tangent retraction—there is no *additive* Euclidean FFN residual, which is a distinct geometric constraint rather than eliminating feed-forward parameters.
 
----
+When we added the **same strictly causal 3-tier memory** (slow multi-timescale EMA bath + 32 MiB causal n-gram hash table + episodic suffix-copy mechanism) to both models in Round 6 (`28.96M` total params), both improved substantially and the `ctx = 256` gap narrowed to **`0.028` nats** (`152.89` vs `148.69` ppl).
 
-## 4. Reality Check at 20.5M BPE Scale—and Climbing From 224 → 153 Perplexity
-
-On real 50,257-vocab GPT-2 BPE WikiText-103 (`ctx = 256`, 1500 steps = 12.3M tokens, ~20.5M neural params), our first pure spintronic model (`R4 All-LLG`) got crushed by a modern `RoPE + SwiGLU + RMSNorm` Llama baseline (`224.2` vs `162.8` ppl).
-
-Over Rounds 5 and 6, we tested four physics-inspired upgrades apples-to-apples:
-
-1. **3D Larmor-RoPE + SwiGLU Spin-Torque inside the Cayley step (`5A`, strict $\mathbb{S}^2$):** Slashed **`-36.9` ppl** (`224.2 → 187.3` ppl) with zero MLPs and an activation outlier ratio of **`S_act = 1.73`**.
-2. **Bloch-Ball LLB (`5B`, allowing radial length $0 \le r \le 1$):** Surprisingly *hurt* by `+10.7` ppl (`198.0` vs `187.3`). Even more telling: when adapting to 2-bit weights + thermal noise (`5C`), the optimizer pushed spin radii *back out toward the unit sphere* to maximize SNR. **Strict unit-manifold geometry beats radial slack.**
-3. **Upgrading real $\mathbb{S}^2$ ($SO(3)$) to Complex `SU(2)` Spinors (`6A`, $\mathbb{C}^2, \|z\|=1 \cong \mathbb{S}^3$ with Hopf $U(1)$ phase & 4D Spinor-RoPE):** Slashed another **`-7.8` ppl** (`187.3 → 179.5` ppl) at identical `20.45M` params and identical speed—cutting **73%** of the gap to vanilla Llama (`162.8` ppl) with zero softmax and zero MLPs!
-4. **Adding 3-Tier Memory (`6B`, inspired by `@cirnosad`'s `CarbonBrain` and `@doutorjoaovitor`'s `SU(2)+Glial`):** Fast `SU(2)` spinor core + slow EMA Glial bath + 32 MiB causal n-gram Hash Table + Episodic Copy Radar dropped perplexity to **`152.9` ppl**—beating vanilla Modern Llama (`162.8`) by `-9.9` ppl.
-
-**The crucial fair control (`6C`):** We gave **Modern Llama** the *exact same* 3-Tier Memory (`20.57M` neural / `28.96M` total). Llama also dropped from `162.8 → 148.7` ppl (`-14.1` ppl). So 3-Tier Memory helps both architectures—yet `SU(2)` gained nearly **2× more** (`-26.6` vs `-14.1` ppl), shrinking the clean `ctx=256` gap to just **`0.028` nats (`4.2` ppl)** while maintaining a **4.2× tighter activation outlier bound (`S_act = 2.00` vs `8.38`)**.
-
-![Round 6 Progression](../results/r6_su2_3tier.png)
+![Rounds 4 to 6 Progression](../results/r6_su2_3tier.png)
 
 ---
 
-## 5. Writing Fused Triton Kernels (2.4×–3.5× Real Speedup, 81× Less `T=2048` VRAM)
+## 3. Fused Triton Kernels: `2.38×` Throughput & `-53%` Peak VRAM
 
-Because $s_{ij} \in [0, 1]$ is bounded without softmax exponent overflow, a **Flash-style tiled Triton kernel for `SU(2)` Quartic Attention** needs **zero online softmax max-rescaling**. Combined with a register-fused single-pass `SU(2)` Cayley+Hopf step kernel and a bit-exact zero-vocab-allocation Episodic Copy scatter-add (`scripts/triton_su2.py`):
+Unfused PyTorch materialized multiple `(B, H, T, T)` FP32 attention tensors and a `1.65 GB` dense `(B, T, 50257)` copy buffer. We wrote three GPU primitives in [`llg_spinor/triton_su2.py`](../llg_spinor/triton_su2.py):
 
-- **`6B` real end-to-end training jumped `3.49×` faster** (`1,597s → 457s` on T4 for 1500 steps at identical `153.0` ppl) and cut peak VRAM by **53%** (`11.8 GB → 5.5 GB`).
-- At `T = 2048`, fused Triton attention used **`93 MB` VRAM vs `7,594 MB` unfused (`81×` less)**—even 27% less than PyTorch SDPA (`128 MB`)—while running at ~72% of FlashAttention Llama's end-to-end training throughput.
+1. **`triton_su2_quartic_attn`**: Tiled causal power-law attention with online `log2` row-max shifting (preventing FP16 underflow even at `sim=0.1, p=8`, verified to `0.00` at `T=1` and `2.44e-4` = 1 FP16 ULP at `T=64`) and $O(T)$ HBM memory.
+2. **`triton_su2_spinor_step`**: Register-fused unit-quaternion left rotation + common phase rotation + normalized tangent retraction with a recomputing single-pass backward.
+3. **`fast_episodic_copy_add`**: Duplicate-aggregating sparse scatter-add eliminating the dense `(B, T, V)` copy distribution (`O(BT²)` auxiliary memory, `O(BT³)` compute).
+
+In matched synthetic training-step benchmarks on a T4 (`B=32, T=256`, FP16 AMP):
+- Pure `SU(2)`: **`18.6k → 33.0k tok/s` (`1.77×`)**, peak VRAM `-29%` (`7,463 → 5,315 MB`).
+- `SU(2) + 3-Tier`: **`653.7 → 274.3 ms/step` (`2.38×`, `12.5k → 29.9k tok/s`)**, peak VRAM **`-53%`** (`11,807 → 5,547 MB`), vs. Llama-style + Fast 3-Tier at `41.4k tok/s`.
+- At `T = 2048`, fused Triton attention used **`93.3 MB` vs `7,594 MB` unfused (`81×` less VRAM, `27%` below PyTorch SDPA's `128 MB`)**, though PyTorch causal SDPA remains `11.9×` faster in isolated micro-attention latency (`9.25ms` vs `110ms`).
 
 ![Triton Benchmark](../results/triton_bench.png)
 
 ---
 
-## 6. Round 7: Where Complex `SU(2)` Spinors Actually *Beat* Modern Llama Head-to-Head
+## 4. Round 8: Isolating the Confounds (Two Big Scientific Corrections)
 
-Using our fast Triton kernels, we ran three targeted showdowns comparing **`6B` (`SU(2) + 3-Tier`)** vs **`6C` (`Llama + 3-Tier`)**:
+In Round 7, `SU(2) + 3-Tier` crushed vanilla-RoPE `Llama + 3-Tier` at 8× context (`139.9` vs `306.1` tail ppl) and appeared to win `W2A4` QAT (`166.3` vs `175.2`). **Adversarial peer review caught two huge problems:**
+1. Round 7A's global `xf.abs().amax()` activation quantization leaked future tokens across sequence positions and batch elements!
+2. Round 7B compared an `SU(2)` model *with* learned exponential distance decay against a vanilla-RoPE Llama *without* distance decay—confounding geometry with an ALiBi-like distance bias!
 
-### Win #1 — Zero-Shot 8× Context Length Extrapolation (`ctx = 256 → 2048`)
-Evaluated zero-shot (no YaRN, no fine-tuning) on continuous WikiText-103 validation sequences up to 8× training length:
+So in **Round 8** ([`experiments/r8_controlled_ablation.py`](../experiments/r8_controlled_ablation.py)), we ran the exact controlled experiments on **shared precomputed training batches** and **fixed target spans**:
 
-| Zero-Shot Context `T` | `6B SU(2)+3T` Full PPL | `6C Llama+3T` Full PPL | `6B SU(2)+3T` **Tail-Half PPL** | `6C Llama+3T` **Tail-Half PPL** |
-| :---: | :---: | :---: | :---: | :---: |
-| `256` (1× train) | `154.6` | **`150.7`** | `146.3` | **`141.1`** |
-| `512` (2× train) | **`148.1`** | `157.9` | **`142.7`** | `167.7` |
-| `1024` (4× train) | **`144.5`** | `187.9` | **`141.7`** | `225.7` |
-| **`2048` (8× train)** | **`142.4`** | `238.5` | **`139.9`** | `306.1` |
+### Finding A — Learned Distance Decay Drives `8×` Extrapolation (and Makes Llama-Style Best Overall)
 
-Even with identical 3-Tier Memory, RoPE Llama collapses (`141.1 → 306.1` tail-half ppl), while **`SU(2) + 3-Tier` monotonically improves all the way to `8×` training length (`146.3 → 139.9` ppl)**—beating Llama by **`2.19×`** on tokens `1024..2048`!
+Scoring the **exact same 20,480 target tokens** under prefix lengths `T = 256, 512, 1024, 2048`:
 
-### Win #2 — Extreme `W2A4` Quantization-Aware Training (2-bit Weights, 4-bit Activations)
-Post-hoc `W4A4`/`W2A4` without calibration actually hurt `SU(2)` more than Llama (the internal SwiGLU spin-torque isn't unit-norm and the multiplicative rotor amplifies sudden uncalibrated 2-bit jumps). **But after just 250 steps (86 seconds) of `W2A4` QAT, `SU(2) + 3-Tier` snapped to `166.3` ppl and overtook `Llama + 3-Tier` (`175.2` ppl) by `-8.9` ppl**—losing less than half as much quality from FP16 (`+13.1` vs `+26.9` ppl).
+| 2×2 Controlled Model (identical 1,500 batches + 3-Tier) | `T=256` | `T=512` | `T=1024` | `T=2048` | Change (`256 → 2048`) |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **`M1. SU(2) + Decay + 3T`** | `155.52` | `147.87` | `147.93` | `147.94` | **`-4.9%`** (flat from 2× to 8×) |
+| `M2. SU(2) No-Decay + 3T` | `173.42` | `217.44` | `245.76` | `263.96` | `+52.2%` |
+| **`M3. Llama + Decay + 3T`** | **`132.43`** | **`124.29`** | **`124.30`** | **`124.30`** | **`-6.1%`** (**best overall!**) |
+| `M4. Llama No-Decay (RoPE) + 3T` | `154.50` | `172.86` | `258.66` | `398.47` | `+157.9%` |
 
-### Contracting Fixed-Point Dynamics (`K = 6 → 48`)
-In a weight-tied looped test (Exp 7C), neither 1-block model grokked 4-hop pointer chasing in 800 steps, but the dynamical-systems contrast was stark: weight-tied `SU(2)` locked onto an exponential fixed-point attractor (**Lyapunov rate $\lambda_L = -0.415$**, loss flat at `3.185` from `K = 6` to `K = 48`), whereas weight-tied Llama had $\lambda_L = 0.000$ and drifted steadily worse (`3.143 → 3.165`).
+- **Distance decay—not `SU(2)` geometry alone—is what turns `8×` extrapolation flat.** Giving Llama the exact same learned per-head `-r_h(i - j)` bias not only locked it flat through `T = 2048`, it also slashed Llama's perplexity by **`-22` to `-24` ppl** across every length (`124.3` vs `147.9` at `T = 2048`)!
+- **Geometry still had a real secondary effect:** with decay turned OFF in both models (`M2` vs `M4`), `SU(2)` degraded `+52%` while vanilla-RoPE Llama blew up `+158%`.
 
-![Round 7 Triple Showdown](../results/r7_showdowns.png)
+![Round 8 2x2 Length Isolation](../results/r8_length_isolation.png)
+
+### Finding B — Strictly Causal `W4A4` & `W2A4` Quantization: `SU(2)` Cuts Degradation Roughly in Half
+
+Fixing activation quantization to strictly causal per-token scaling (`amax(dim=-1, keepdim=True)`, verified `0.0` prefix/batch leakage on GPU) and evaluating block-linear fake quantization (`20.6%` of total params) on identical validation batches with a **paired 250-step FP16 continuation control**:
+
+| Model | `FP16` | Causal `W4A4` Post-Hoc | `FP16` Cont (250st) | Causal `W2A4` QAT (250st) | **QAT Cost vs FP16 Cont** |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **`M1. SU(2) + Decay + 3T`** | `151.98` | **`156.17` (`+4.19`)** | `149.01` | **`156.81`** | **`+7.80` (`+5.2%`)** |
+| `M4. Llama (RoPE) + 3T` | `151.05` | `160.25` (`+9.20`) | `146.59` | `160.91` | `+14.32` (`+9.8%`) |
+| `M3. Llama + Decay + 3T` | `129.38` | `138.59` (`+9.21`) | `126.42` | `142.03` | `+15.61` (`+12.3%`) |
+
+Once the leaky global `amax()` bug was removed, **a genuinely clean geometric win emerged:**
+- `SU(2)`'s unit-quaternion block inputs (`qkv` and `ffn_in`) stay pinned at exact `max/RMS = 2.00` vs `4.70–5.15` for Llama-style (while the unconstrained SwiGLU intermediate hits `35–39` in both).
+- As a result, **`SU(2)` lost less than half as much perplexity under both post-hoc `W4A4` (`+4.19` vs `+9.20`) and paired `W2A4` QAT (`+5.2%` vs `+9.8%`–`12.3%`)**, overtaking vanilla-RoPE Llama (`M4`) outright in both `W4A4` (`156.17` vs `160.25`) and `W2A4` QAT (`156.81` vs `160.91`)—even though `Llama + Decay` (`M3`) starts so far ahead in FP16 that it still holds the lowest absolute `W2A4` perplexity (`142.03`).
+
+![Round 8 Strictly Causal Quantization](../results/r8_causal_quant.png)
 
 ---
 
 ## Bottom Line
 
-Transformers aren't *literally* magnets—on clean digital GPUs at fixed training length, FlashAttention Llama is still faster and `0.03` nats sharper. **But treating attention as continuous-time `SU(2)` spinor physics is not just a cute metaphor:**
-
-1. You can throw away both **softmax** and **Euclidean MLPs** and land within `0.028` nats of a modern Llama baseline.
-2. Keeping representations strictly on the unit-norm `SU(2)` manifold with physical exponential magnon decay unlocks **monotonic 8× zero-shot length extrapolation** (`139.9` vs `306.1` ppl) and **superior `W2A4` low-bit quantization** (`166.3` vs `175.2` ppl).
-3. Everything—PyTorch models, fused Triton kernels, and all 7 experiment scripts—is reproducible on a single T4 GPU for under 9 Colab compute units.
+1. **You can drop softmax and additive residual FFNs** and land within `0.028` nats of a matched vanilla-RoPE Llama-style baseline (`152.9` vs `148.7` ppl) using unit-quaternion updates and learned power-law attention.
+2. **Don't skip controls:** our exciting `8×` extrapolation win against vanilla RoPE turned out to be mostly **learned distance decay**—which also made Llama `23.6` ppl stronger when we gave Llama the same bias.
+3. **Where unit-quaternion geometry genuinely shines under strict controls:** keeping block-input activations bounded at `max/RMS = 2.00` **cut strictly causal `W4A4` post-hoc and `W2A4` QAT degradation roughly in half** (`+5.2%` vs `+9.8%–12.3%`), while damping no-decay length blowup by ~3× (`+52%` vs `+158%`).

@@ -1,27 +1,28 @@
 """Fused Triton Kernels for Complex SU(2) Spinor Language Models.
 
-Provides drop-in autograd-compatible GPU kernels (Turing sm_75+ / Ampere / Hopper):
+Provides autograd-compatible GPU kernels (tested on Turing sm_75, CUDA):
   1. `triton_su2_quartic_attn(q, k, v, rates, powers)`:
-     FlashAttention-style tiled causal quartic spinor attention with exponential
-     magnon decay:
+     Tiled causal power-law spinor attention with learned exponential distance
+     decay:
          sim_ij = clamp(0.5 * (1 + q_i . k_j), 1e-5)
          s_ij   = sim_ij^{powers[h]} * exp(-rates[h] * (i - j))  for j <= i
          O_i    = sum_j (s_ij / (sum_m s_im + 1e-6)) * V_j
-     Because s_ij in [0, 1] is inherently bounded without exp-overflow, NO online
-     softmax max-rescaling is required. Uses Tensor Cores (tl.dot), O(T) HBM
-     memory, and deterministic zero-atomic dQ/dKV backward passes (with exact
-     gradients for q, k, v, rates, and powers).
+     Uses online row-max shifting in log2 space so FP16 Tensor Core dots never
+     underflow even at high powers (e.g. sim=0.1, p=8 -> s=1e-8), O(T) HBM
+     memory, IEEE precision for FP32 dots, and separate dKV/dQ backward passes
+     (zero atomics on dQ/dK/dV; atomic reductions on per-head drates/dpowers).
 
   2. `triton_su2_spinor_step(q, H, omega, omega0, gamma, dt=0.5, noise_std=0.0)`:
-     Single-pass register-fused exact complex SU(2) Cayley rotor + U(1) Hopf
-     phase rotation + S^3 tangent geodesic retraction + unit normalization,
-     plus a recomputing single-pass fused backward pass (zero saved intermediates).
+     Single-pass register-fused unit-quaternion left rotation + U(1) common
+     phase rotation + S^3 normalized tangent retraction, plus a recomputing
+     single-pass fused backward pass (zero saved intermediate tensors).
 
   3. `fast_episodic_copy_add(logits, idx, probs_j, g_copy)`:
-     Exact zero-vocab-allocation sparse scatter-add for Episodic Copy Radar
-     (eliminates allocating a (B, T, V) FP32 buffer; enables T=2048 on T4).
+     Sparse duplicate-aggregating scatter-add for Episodic Copy Radar that avoids
+     allocating a dense (B, T, vocab_size) FP32 copy distribution buffer
+     (O(B*T^2) auxiliary memory, O(B*T^3) matrix-multiply compute).
 
-Includes pure-PyTorch reference implementations for exactness testing and CPU fallback.
+Includes pure-PyTorch reference implementations for testing and CPU fallback.
 """
 import math
 import torch
@@ -109,22 +110,27 @@ def fast_episodic_copy_add(
     probs_j: torch.Tensor,
     g_copy: torch.Tensor,
 ) -> torch.Tensor:
-    """Exact zero-vocab-allocation sparse scatter-add for Episodic Copy Radar.
-    Aggregates duplicate candidate tokens in O(B*T^2) instead of allocating a
-    (B, T, vocab_size) FP32 intermediate buffer.
+    """Duplicate-aggregating scatter-add for Episodic Copy Radar.
+
+    Avoids allocating a dense (B, T, vocab_size) FP32 copy distribution buffer
+    by aggregating duplicate candidate tokens over the (T-1) prior positions
+    (O(B*T^2) auxiliary memory, O(B*T^3) bmm compute). Note `logits.scatter_add`
+    still returns a new logits tensor.
     """
     B, T = idx.shape
+    if T <= 1:
+        return logits
     cand = idx[:, 1:]  # (B, T-1)
-    # Match matrix among candidate tokens (B, T-1, T-1)
+    # Match matrix among candidate tokens: eq[b, j, k] = (cand[b, j] == cand[b, k])
     eq = cand.unsqueeze(2) == cand.unsqueeze(1)
     # Keep only the first occurrence k of each unique candidate token in cand[b]
     strict_lower = torch.tril(torch.ones(T - 1, T - 1, device=idx.device, dtype=torch.bool), diagonal=-1)
-    has_earlier = (eq & strict_lower.unsqueeze(0)).any(dim=1)  # (B, T-1)
+    has_earlier = (eq & strict_lower.unsqueeze(0)).any(dim=2)  # (B, T-1): True iff some m < k has cand[m] == cand[k]
     is_first = ~has_earlier  # (B, T-1)
-    # Routing matrix M[b, j, k] = 1 iff cand[b, j] == cand[b, k] and k is first occurrence
-    M = (eq & is_first.unsqueeze(1)).to(probs_j.dtype)  # (B, T-1, T-1)
-    agg_probs = torch.bmm(probs_j, M)  # (B, T, T-1), exact summed prob at first occurrence, 0 elsewhere
-    boost = (g_copy.float() * torch.log1p(20.0 * agg_probs.float())).to(logits.dtype)
+    # Routing matrix M[b, j, k] = 1 iff cand[b, j] == cand[b, k] and k is the first occurrence
+    M = (eq & is_first.unsqueeze(1)).float()  # (B, T-1, T-1)
+    agg_probs = torch.bmm(probs_j.float(), M)  # (B, T, T-1) in FP32 to avoid AMP precision drop
+    boost = (g_copy.float() * torch.log1p(20.0 * agg_probs)).to(logits.dtype)
     return logits.scatter_add(2, cand.unsqueeze(1).expand(B, T, T - 1), boost)
 
 
@@ -133,13 +139,12 @@ def fast_episodic_copy_add(
 # ============================================================================
 if HAS_TRITON:
     # ------------------------------------------------------------------------
-    # Kernel 1: Flash-Style Tiled Complex SU(2) Quartic Spinor Attention
-    # Uses hardware SFU log2/exp2 (ex2.approx / lg2.approx), pre-transposed K
-    # loads for Turing/Ampere Tensor Core MMA, and zero second-exp in backward.
+    # Kernel 1: Underflow-Safe Tiled Causal Power-Law Spinor Attention
+    # Online log2 row-max shifting prevents FP16 underflow even at sim=0.1, p=8.
     # ------------------------------------------------------------------------
     @triton.jit
     def _su2_qattn_fwd_kernel(
-        Q_ptr, K_ptr, V_ptr, Rates_ptr, Powers_ptr, Out_ptr, L_ptr,
+        Q_ptr, K_ptr, V_ptr, Rates_ptr, Powers_ptr, Out_ptr, Log2L_ptr,
         stride_qb, stride_qh, stride_qm, stride_qd,
         stride_kb, stride_kh, stride_kn, stride_kd,
         stride_vb, stride_vh, stride_vn, stride_vd,
@@ -149,6 +154,7 @@ if HAS_TRITON:
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         BLOCK_D: tl.constexpr,
+        IS_FP32: tl.constexpr,
     ):
         pid_m = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -168,6 +174,7 @@ if HAS_TRITON:
 
         acc = tl.zeros((BLOCK_M, BLOCK_D), dtype=tl.float32)
         l_i = tl.zeros((BLOCK_M,), dtype=tl.float32)
+        m_i = tl.full((BLOCK_M,), -1.0e9, dtype=tl.float32)
 
         max_n = tl.minimum((pid_m + 1) * BLOCK_M, T)
         k_base = K_ptr + b * stride_kb + h * stride_kh
@@ -177,7 +184,6 @@ if HAS_TRITON:
             offs_n = start_n + tl.arange(0, BLOCK_N)
             mask_n = offs_n < T
 
-            # Load K directly transposed as (BLOCK_D, BLOCK_N) for row-col MMA
             k_t = tl.load(
                 k_base + offs_n[None, :] * stride_kn + offs_d[:, None] * stride_kd,
                 mask=mask_d[:, None] & mask_n[None, :],
@@ -189,25 +195,41 @@ if HAS_TRITON:
                 other=0.0,
             )
 
-            qk = tl.dot(q, k_t, out_dtype=tl.float32)
+            if IS_FP32:
+                qk = tl.dot(q, k_t, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                qk = tl.dot(q, k_t, out_dtype=tl.float32)
             sim = tl.maximum(0.5 * (1.0 + qk), 1e-5)
 
             dist = (offs_m[:, None] - offs_n[None, :]).to(tl.float32)
             causal = (offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :]
-            log2_s = power * tl.math.log2(sim) - rate_log2 * tl.maximum(dist, 0.0)
-            s = tl.where(causal, tl.math.exp2(log2_s), 0.0)
+            log2_s = tl.where(causal, power * tl.math.log2(sim) - rate_log2 * tl.maximum(dist, 0.0), -1.0e9)
 
-            l_i += tl.sum(s, axis=1)
-            acc += tl.dot(s.to(v.dtype), v, out_dtype=tl.float32)
+            m_ij = tl.max(log2_s, axis=1)
+            m_new = tl.maximum(m_i, m_ij)
+            alpha = tl.math.exp2(m_i - m_new)
+            s_scaled = tl.where(causal, tl.math.exp2(log2_s - m_new[:, None]), 0.0)
 
-        denom = l_i + 1e-6
-        out = acc / denom[:, None]
+            l_i = l_i * alpha + tl.sum(s_scaled, axis=1)
+            acc = acc * alpha[:, None]
+            if IS_FP32:
+                acc += tl.dot(s_scaled, v, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                acc += tl.dot(s_scaled.to(v.dtype), v, out_dtype=tl.float32)
+            m_i = m_new
+
+        # Exact unshifted denominator L_i = 2^{m_i} * l_i + 1e-6:
+        #   out = (2^{m_i} * acc) / (2^{m_i} * l_i + 1e-6) = acc / (l_i + 1e-6 * 2^{-m_i})
+        eps_scaled = 1e-6 * tl.math.exp2(-m_i)
+        denom_scaled = l_i + eps_scaled
+        out = acc / denom_scaled[:, None]
+        log2_L = m_i + tl.math.log2(denom_scaled)
 
         o_ptrs = Out_ptr + b * stride_ob + h * stride_oh + offs_m[:, None] * stride_om + offs_d[None, :] * stride_od
         tl.store(o_ptrs, out.to(Out_ptr.dtype.element_ty), mask=mask_m[:, None] & mask_d[None, :])
 
-        l_ptrs = L_ptr + b * stride_lb + h * stride_lh + offs_m * stride_lm
-        tl.store(l_ptrs, denom, mask=mask_m)
+        l_ptrs = Log2L_ptr + b * stride_lb + h * stride_lh + offs_m * stride_lm
+        tl.store(l_ptrs, log2_L, mask=mask_m)
 
 
     @triton.jit
@@ -243,7 +265,7 @@ if HAS_TRITON:
 
     @triton.jit
     def _su2_qattn_bwd_dkv_kernel(
-        Q_ptr, K_ptr, V_ptr, dO_ptr, L_ptr, Delta_ptr,
+        Q_ptr, K_ptr, V_ptr, dO_ptr, Log2L_ptr, Delta_ptr,
         Rates_ptr, Powers_ptr,
         dK_ptr, dV_ptr, dRates_ptr, dPowers_ptr,
         stride_qb, stride_qh, stride_qm, stride_qd,
@@ -255,6 +277,7 @@ if HAS_TRITON:
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         BLOCK_D: tl.constexpr,
+        IS_FP32: tl.constexpr,
     ):
         pid_n = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -269,7 +292,6 @@ if HAS_TRITON:
         rate_log2 = tl.load(Rates_ptr + h).to(tl.float32) * 1.4426950408889634
         power = tl.load(Powers_ptr + h).to(tl.float32)
 
-        # Load K^T and V^T directly as (BLOCK_D, BLOCK_N) for row-col MMA
         k_t = tl.load(
             K_ptr + b * stride_kb + h * stride_kh + offs_n[None, :] * stride_kn + offs_d[:, None] * stride_kd,
             mask=mask_d[:, None] & mask_n[None, :], other=0.0
@@ -286,7 +308,7 @@ if HAS_TRITON:
 
         q_base = Q_ptr + b * stride_qb + h * stride_qh
         do_base = dO_ptr + b * stride_dob + h * stride_doh
-        l_base = L_ptr + b * stride_lb + h * stride_lh
+        l_base = Log2L_ptr + b * stride_lb + h * stride_lh
         del_base = Delta_ptr + b * stride_lb + h * stride_lh
 
         start_m_begin = (pid_n * BLOCK_N // BLOCK_M) * BLOCK_M
@@ -302,32 +324,40 @@ if HAS_TRITON:
                 do_base + offs_m[:, None] * stride_dom + offs_d[None, :] * stride_dod,
                 mask=mask_m[:, None] & mask_d[None, :], other=0.0
             )
-            l_m = tl.load(l_base + offs_m * stride_lm, mask=mask_m, other=1.0)
+            log2_l_m = tl.load(l_base + offs_m * stride_lm, mask=mask_m, other=0.0)
             del_m = tl.load(del_base + offs_m * stride_lm, mask=mask_m, other=0.0)
 
-            qk = tl.dot(q, k_t, out_dtype=tl.float32)
+            if IS_FP32:
+                qk = tl.dot(q, k_t, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                qk = tl.dot(q, k_t, out_dtype=tl.float32)
             raw_sim = 0.5 * (1.0 + qk)
             sim = tl.maximum(raw_sim, 1e-5)
             log2_sim = tl.math.log2(sim)
             dist = tl.maximum((offs_m[:, None] - offs_n[None, :]).to(tl.float32), 0.0)
             causal = (offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :]
 
-            s = tl.where(causal, tl.math.exp2(power * log2_sim - rate_log2 * dist), 0.0)
-            inv_l = 1.0 / l_m[:, None]
-            w = s * inv_l
+            # Compute normalized weight w = s / L directly in log2 space (underflow-safe!)
+            log2_w = power * log2_sim - rate_log2 * dist - log2_l_m[:, None]
+            w = tl.where(causal, tl.math.exp2(log2_w), 0.0)
 
-            dv += tl.dot(tl.trans(w.to(do.dtype)), do, out_dtype=tl.float32)
+            if IS_FP32:
+                dv += tl.dot(tl.trans(w), do, input_precision="ieee", out_dtype=tl.float32)
+                dov = tl.dot(do, v_t, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                dv += tl.dot(tl.trans(w.to(do.dtype)), do, out_dtype=tl.float32)
+                dov = tl.dot(do, v_t, out_dtype=tl.float32)
 
-            dov = tl.dot(do, v_t, out_dtype=tl.float32)
-            ds = (dov - del_m[:, None]) * inv_l
-            d_eta = ds * s
+            d_eta = w * (dov - del_m[:, None])
 
             dpow_acc += tl.sum(d_eta * log2_sim)
             drate_acc -= tl.sum(d_eta * dist)
 
-            # Reuse s directly: s^{p-1} * decay = s / sim (eliminates 2nd exp!)
             dqk = tl.where(raw_sim > 1e-5, (0.5 * power) * d_eta / sim, 0.0)
-            dk += tl.dot(tl.trans(dqk.to(q.dtype)), q, out_dtype=tl.float32)
+            if IS_FP32:
+                dk += tl.dot(tl.trans(dqk), q, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                dk += tl.dot(tl.trans(dqk.to(q.dtype)), q, out_dtype=tl.float32)
 
         tl.store(
             dK_ptr + b * stride_kb + h * stride_kh + offs_n[:, None] * stride_kn + offs_d[None, :] * stride_kd,
@@ -343,7 +373,7 @@ if HAS_TRITON:
 
     @triton.jit
     def _su2_qattn_bwd_dq_kernel(
-        Q_ptr, K_ptr, V_ptr, dO_ptr, L_ptr, Delta_ptr,
+        Q_ptr, K_ptr, V_ptr, dO_ptr, Log2L_ptr, Delta_ptr,
         Rates_ptr, Powers_ptr, dQ_ptr,
         stride_qb, stride_qh, stride_qm, stride_qd,
         stride_kb, stride_kh, stride_kn, stride_kd,
@@ -354,6 +384,7 @@ if HAS_TRITON:
         BLOCK_M: tl.constexpr,
         BLOCK_N: tl.constexpr,
         BLOCK_D: tl.constexpr,
+        IS_FP32: tl.constexpr,
     ):
         pid_m = tl.program_id(0)
         pid_bh = tl.program_id(1)
@@ -376,9 +407,8 @@ if HAS_TRITON:
             dO_ptr + b * stride_dob + h * stride_doh + offs_m[:, None] * stride_dom + offs_d[None, :] * stride_dod,
             mask=mask_m[:, None] & mask_d[None, :], other=0.0
         )
-        l_m = tl.load(L_ptr + b * stride_lb + h * stride_lh + offs_m * stride_lm, mask=mask_m, other=1.0)
+        log2_l_m = tl.load(Log2L_ptr + b * stride_lb + h * stride_lh + offs_m * stride_lm, mask=mask_m, other=0.0)
         del_m = tl.load(Delta_ptr + b * stride_lb + h * stride_lh + offs_m * stride_lm, mask=mask_m, other=0.0)
-        inv_l = 1.0 / l_m[:, None]
 
         dq = tl.zeros((BLOCK_M, BLOCK_D), dtype=tl.float32)
         max_n = tl.minimum((pid_m + 1) * BLOCK_M, T)
@@ -398,17 +428,26 @@ if HAS_TRITON:
                 mask=mask_d[:, None] & mask_n[None, :], other=0.0
             )
 
-            qk = tl.dot(q, tl.trans(k), out_dtype=tl.float32)
+            if IS_FP32:
+                qk = tl.dot(q, tl.trans(k), input_precision="ieee", out_dtype=tl.float32)
+                dov = tl.dot(do, v_t, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                qk = tl.dot(q, tl.trans(k), out_dtype=tl.float32)
+                dov = tl.dot(do, v_t, out_dtype=tl.float32)
+
             raw_sim = 0.5 * (1.0 + qk)
             sim = tl.maximum(raw_sim, 1e-5)
             dist = tl.maximum((offs_m[:, None] - offs_n[None, :]).to(tl.float32), 0.0)
             causal = (offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :]
 
-            s = tl.where(causal, tl.math.exp2(power * tl.math.log2(sim) - rate_log2 * dist), 0.0)
-            dov = tl.dot(do, v_t, out_dtype=tl.float32)
-            ds = (dov - del_m[:, None]) * inv_l
-            dqk = tl.where(raw_sim > 1e-5, (0.5 * power) * ds * s / sim, 0.0)
-            dq += tl.dot(dqk.to(k.dtype), k, out_dtype=tl.float32)
+            log2_w = power * tl.math.log2(sim) - rate_log2 * dist - log2_l_m[:, None]
+            w = tl.where(causal, tl.math.exp2(log2_w), 0.0)
+            dqk = tl.where(raw_sim > 1e-5, (0.5 * power) * w * (dov - del_m[:, None]) / sim, 0.0)
+
+            if IS_FP32:
+                dq += tl.dot(dqk, k, input_precision="ieee", out_dtype=tl.float32)
+            else:
+                dq += tl.dot(dqk.to(k.dtype), k, out_dtype=tl.float32)
 
         tl.store(
             dQ_ptr + b * stride_qb + h * stride_qh + offs_m[:, None] * stride_qm + offs_d[None, :] * stride_qd,
@@ -446,7 +485,7 @@ if HAS_TRITON:
         h3 = tl.load(H_ptr + base + 3, mask=mask, other=0.0).to(tl.float32)
 
         c_dt = 0.5 * dt
-        # Stage 1: Exact SU(2) Cayley rotor
+        # Stage 1: Normalized quaternion left rotation
         u1 = c_dt * om * h1
         u2 = c_dt * om * h2
         u3 = c_dt * om * h3
@@ -461,7 +500,7 @@ if HAS_TRITON:
         a2 = r0 * q2 - r1 * q3 + r2 * q0 + r3 * q1
         a3 = r0 * q3 + r1 * q2 - r2 * q1 + r3 * q0
 
-        # Stage 2: Global U(1) Hopf phase precession
+        # Stage 2: Common U(1) phase rotation
         phi = c_dt * om0 * h0
         cp = tl.cos(phi)
         sp = tl.sin(phi)
@@ -470,7 +509,7 @@ if HAS_TRITON:
         b2 = a2 * cp - a1 * sp
         b3 = a3 * cp + a0 * sp
 
-        # Stage 3: Tangent geodesic relaxation on S^3 + exact unit normalization
+        # Stage 3: Normalized tangent retraction on S^3
         dot = b0 * h0 + b1 * h1 + b2 * h2 + b3 * h3
         gdt = dt * gam
         z0 = b0 + gdt * (h0 - dot * b0)
@@ -517,7 +556,6 @@ if HAS_TRITON:
         dy2 = tl.load(dY_ptr + base + 2, mask=mask, other=0.0).to(tl.float32)
         dy3 = tl.load(dY_ptr + base + 3, mask=mask, other=0.0).to(tl.float32)
 
-        # Recompute forward intermediates purely in registers
         c_dt = 0.5 * dt
         u1 = c_dt * om * h1
         u2 = c_dt * om * h2
@@ -558,7 +596,6 @@ if HAS_TRITON:
         y2 = z2 * inv_zn
         y3 = z3 * inv_zn
 
-        # Reverse Stage 3: unit normalization
         ydy = y0 * dy0 + y1 * dy1 + y2 * dy2 + y3 * dy3
         gt_eps = zn2 > 1e-12
         dz0 = tl.where(gt_eps, (dy0 - ydy * y0) * inv_zn, dy0 * 1e6)
@@ -583,7 +620,6 @@ if HAS_TRITON:
         db2 = dz2 - dot * dt2 + d_dot * h2
         db3 = dz3 - dot * dt3 + d_dot * h3
 
-        # Reverse Stage 2: U(1) Hopf rotation
         da0 = db0 * cp + db3 * sp
         da1 = db1 * cp - db2 * sp
         da2 = db2 * cp + db1 * sp
@@ -593,7 +629,6 @@ if HAS_TRITON:
         dh0 = dh0 + dphi * c_dt * om0
         dom0_v = dphi * c_dt * h0
 
-        # Reverse Stage 1: Hamilton product a = R * q
         dq0 = da0 * r0 + da1 * r1 + da2 * r2 + da3 * r3
         dq1 = -da0 * r1 + da1 * r0 + da2 * r3 - da3 * r2
         dq2 = -da0 * r2 - da1 * r3 + da2 * r0 + da3 * r1
@@ -624,54 +659,73 @@ if HAS_TRITON:
         tl.store(dH_ptr + base + 2, dh2.to(dH_ptr.dtype.element_ty), mask=mask)
         tl.store(dH_ptr + base + 3, dh3.to(dH_ptr.dtype.element_ty), mask=mask)
 
-        # Reduce per-spinor scalar gradients across the BLOCK_BT tile
         tl.atomic_add(dOm_ptr + s, tl.sum(tl.where(mask, dom_v, 0.0)))
         tl.atomic_add(dOm0_ptr + s, tl.sum(tl.where(mask, dom0_v, 0.0)))
         tl.atomic_add(dGam_ptr + s, tl.sum(tl.where(mask, dgam_v, 0.0)))
 
 
 # ============================================================================
-# PyTorch Autograd Wrappers
+# PyTorch Autograd Wrappers (with strict input validation)
 # ============================================================================
+def _validate_qattn_inputs(q, k, v, rates, powers):
+    if q.ndim != 4 or k.ndim != 4 or v.ndim != 4:
+        raise ValueError(f"Expected 4D (B, H, T, D) tensors, got q={q.shape}, k={k.shape}, v={v.shape}")
+    if not (q.shape == k.shape == v.shape):
+        raise ValueError(f"Mismatched Q/K/V shapes: {q.shape}, {k.shape}, {v.shape}")
+    if not (q.device == k.device == v.device == rates.device == powers.device):
+        raise ValueError("All inputs must be on the same device")
+    if q.dtype not in (torch.float16, torch.bfloat16, torch.float32) or not (q.dtype == k.dtype == v.dtype):
+        raise ValueError(f"Unsupported or mismatched dtypes: q={q.dtype}, k={k.dtype}, v={v.dtype}")
+    B, H, T, D = q.shape
+    if rates.numel() != H or powers.numel() != H:
+        raise ValueError(f"rates ({rates.numel()}) and powers ({powers.numel()}) must have H={H} elements")
+    if T < 1 or D < 1 or D > 128:
+        raise ValueError(f"Unsupported T={T}, D={D} (require T>=1, 1<=D<=128)")
+
+
 class _TritonSU2QuarticAttnFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, q, k, v, rates, powers):
+        _validate_qattn_inputs(q, k, v, rates, powers)
         q = q.contiguous()
         k = k.contiguous()
         v = v.contiguous()
-        rates_f = rates.float().contiguous()
-        powers_f = powers.float().contiguous()
+        rates_f = rates.float().contiguous().view(-1)
+        powers_f = powers.float().contiguous().view(-1)
 
         B, H, T, D = q.shape
         is_fp32 = (q.element_size() == 4)
         BLOCK_M = 32 if is_fp32 else 64
-        BLOCK_N = 32 if is_fp32 else 32
+        BLOCK_N = 32
         NUM_STAGES = 1 if is_fp32 else 2
-        BLOCK_D = triton.next_power_of_2(D)
-        assert BLOCK_D <= 128, f"head_dim={D} exceeds max supported 128"
+        BLOCK_D = max(16, triton.next_power_of_2(D))
 
         out = torch.empty_like(v)
-        L = torch.empty((B, H, T), device=q.device, dtype=torch.float32)
+        log2_L = torch.empty((B, H, T), device=q.device, dtype=torch.float32)
 
         grid = (triton.cdiv(T, BLOCK_M), B * H)
         _su2_qattn_fwd_kernel[grid](
-            q, k, v, rates_f, powers_f, out, L,
+            q, k, v, rates_f, powers_f, out, log2_L,
             q.stride(0), q.stride(1), q.stride(2), q.stride(3),
             k.stride(0), k.stride(1), k.stride(2), k.stride(3),
             v.stride(0), v.stride(1), v.stride(2), v.stride(3),
             out.stride(0), out.stride(1), out.stride(2), out.stride(3),
-            L.stride(0), L.stride(1), L.stride(2),
+            log2_L.stride(0), log2_L.stride(1), log2_L.stride(2),
             H, T, D,
-            BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_D=BLOCK_D,
+            BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_D=BLOCK_D, IS_FP32=is_fp32,
             num_warps=4, num_stages=NUM_STAGES,
         )
-        ctx.save_for_backward(q, k, v, out, L, rates_f, powers_f)
+        ctx.save_for_backward(q, k, v, out, log2_L, rates_f, powers_f)
         ctx.block_d = BLOCK_D
+        ctx.rates_shape = rates.shape
+        ctx.powers_shape = powers.shape
+        ctx.rates_dtype = rates.dtype
+        ctx.powers_dtype = powers.dtype
         return out
 
     @staticmethod
     def backward(ctx, do):
-        q, k, v, out, L, rates_f, powers_f = ctx.saved_tensors
+        q, k, v, out, log2_L, rates_f, powers_f = ctx.saved_tensors
         do = do.contiguous()
         B, H, T, D = q.shape
         is_fp32 = (q.element_size() == 4)
@@ -697,42 +751,49 @@ class _TritonSU2QuarticAttnFn(torch.autograd.Function):
         drates = torch.zeros_like(rates_f)
         dpowers = torch.zeros_like(powers_f)
 
-        # Keep backward shared memory comfortably inside Turing T4's 64 KB limit
         BM_KV = 32
         BN_KV = 32
         grid_n = (triton.cdiv(T, BN_KV), B * H)
         _su2_qattn_bwd_dkv_kernel[grid_n](
-            q, k, v, do, L, delta, rates_f, powers_f,
+            q, k, v, do, log2_L, delta, rates_f, powers_f,
             dk, dv, drates, dpowers,
             q.stride(0), q.stride(1), q.stride(2), q.stride(3),
             k.stride(0), k.stride(1), k.stride(2), k.stride(3),
             v.stride(0), v.stride(1), v.stride(2), v.stride(3),
             do.stride(0), do.stride(1), do.stride(2), do.stride(3),
-            L.stride(0), L.stride(1), L.stride(2),
+            log2_L.stride(0), log2_L.stride(1), log2_L.stride(2),
             H, T, D,
-            BLOCK_M=BM_KV, BLOCK_N=BN_KV, BLOCK_D=BLOCK_D,
+            BLOCK_M=BM_KV, BLOCK_N=BN_KV, BLOCK_D=BLOCK_D, IS_FP32=is_fp32,
             num_warps=4, num_stages=1 if is_fp32 else 2,
         )
 
         _su2_qattn_bwd_dq_kernel[grid_m](
-            q, k, v, do, L, delta, rates_f, powers_f, dq,
+            q, k, v, do, log2_L, delta, rates_f, powers_f, dq,
             q.stride(0), q.stride(1), q.stride(2), q.stride(3),
             k.stride(0), k.stride(1), k.stride(2), k.stride(3),
             v.stride(0), v.stride(1), v.stride(2), v.stride(3),
             do.stride(0), do.stride(1), do.stride(2), do.stride(3),
-            L.stride(0), L.stride(1), L.stride(2),
+            log2_L.stride(0), log2_L.stride(1), log2_L.stride(2),
             H, T, D,
-            BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_D=BLOCK_D,
+            BLOCK_M=BLOCK_M, BLOCK_N=BLOCK_N, BLOCK_D=BLOCK_D, IS_FP32=is_fp32,
             num_warps=4, num_stages=1 if is_fp32 else 2,
         )
-        return dq, dk, dv, drates.to(rates_f.dtype), dpowers.to(powers_f.dtype)
+        return (
+            dq, dk, dv,
+            drates.to(ctx.rates_dtype).view(ctx.rates_shape),
+            dpowers.to(ctx.powers_dtype).view(ctx.powers_shape),
+        )
 
 
 class _TritonSU2SpinorStepFn(torch.autograd.Function):
     @staticmethod
     def forward(ctx, q, H, omega, omega0, gamma, dt):
+        if q.shape != H.shape or q.shape[-1] != 4 or q.ndim < 2:
+            raise ValueError(f"Expected matching (..., S, 4) tensors, got q={q.shape}, H={H.shape}")
         orig_shape = q.shape
         S = orig_shape[-2]
+        if not (omega.numel() == S and omega0.numel() == S and gamma.numel() == S):
+            raise ValueError(f"Expected S={S} spinor scalars, got {omega.numel()}, {omega0.numel()}, {gamma.numel()}")
         N_bt = q.numel() // (S * 4)
 
         q_flat = q.contiguous().view(N_bt, S, 4)
@@ -797,6 +858,7 @@ def triton_su2_quartic_attn(
 ) -> torch.Tensor:
     if HAS_TRITON and q.is_cuda:
         return _TritonSU2QuarticAttnFn.apply(q, k, v, rates, powers)
+    _validate_qattn_inputs(q, k, v, rates, powers)
     return ref_su2_quartic_attn(q, k, v, rates, powers)
 
 

@@ -1,0 +1,211 @@
+{
+  "env": {
+    "gpu": "Tesla T4",
+    "pytorch": "2.14.1+cu130",
+    "triton": "3.8.0",
+    "cuda": "13.0",
+    "flash_sdp_enabled": true,
+    "mem_efficient_sdp_enabled": true
+  },
+  "verification_gate": {
+    "underflow_T1": {
+      "ref": 0.009979,
+      "tri": 0.009979,
+      "fwd_diff": 0.0,
+      "dv_diff": 0.0
+    },
+    "underflow_T64": {
+      "ref": 0.009979,
+      "tri": 0.009979,
+      "fwd_diff": 0.000244140625,
+      "dv_diff": 0.0
+    },
+    "irregular_T_max_fp32": 5.7220458984375e-06,
+    "irregular_T_max_fp16": 0.001953125,
+    "causal_w2a4_max_diff": 0.0
+  },
+  "exp8a_length_isolation": {
+    "M1. SU(2) + Decay + 3T": {
+      "val_ppl_256_35b": 151.98,
+      "wall_s": 639.7,
+      "train_hist": {
+        "step": [
+          0,
+          500,
+          1000,
+          1500
+        ],
+        "val_ppl": [
+          48736.47,
+          234.93,
+          163.14,
+          147.73
+        ]
+      },
+      "fixed_target_ppl": {
+        "256": 155.52,
+        "512": 147.87,
+        "1024": 147.93,
+        "2048": 147.94
+      },
+      "full_window_ppl": {
+        "256": 155.52,
+        "512": 146.23,
+        "1024": 143.11,
+        "2048": 145.53
+      }
+    },
+    "M2. SU(2) No-Decay + 3T": {
+      "val_ppl_256_35b": 169.38,
+      "wall_s": 639.5,
+      "train_hist": {
+        "step": [
+          0,
+          500,
+          1000,
+          1500
+        ],
+        "val_ppl": [
+          48758.67,
+          265.08,
+          182.41,
+          164.14
+        ]
+      },
+      "fixed_target_ppl": {
+        "256": 173.42,
+        "512": 217.44,
+        "1024": 245.76,
+        "2048": 263.96
+      },
+      "full_window_ppl": {
+        "256": 173.42,
+        "512": 187.8,
+        "1024": 211.17,
+        "2048": 234.09
+      }
+    },
+    "M3. Llama + Decay + 3T": {
+      "val_ppl_256_35b": 129.38,
+      "wall_s": 349.3,
+      "train_hist": {
+        "step": [
+          0,
+          500,
+          1000,
+          1500
+        ],
+        "val_ppl": [
+          48938.53,
+          210.64,
+          141.49,
+          125.62
+        ]
+      },
+      "fixed_target_ppl": {
+        "256": 132.43,
+        "512": 124.29,
+        "1024": 124.3,
+        "2048": 124.3
+      },
+      "full_window_ppl": {
+        "256": 132.43,
+        "512": 123.95,
+        "1024": 120.89,
+        "2048": 123.12
+      }
+    },
+    "M4. Llama No-Decay (RoPE)+3T": {
+      "val_ppl_256_35b": 151.05,
+      "wall_s": 341.0,
+      "train_hist": {
+        "step": [
+          0,
+          500,
+          1000,
+          1500
+        ],
+        "val_ppl": [
+          49061.69,
+          264.57,
+          168.4,
+          147.23
+        ]
+      },
+      "fixed_target_ppl": {
+        "256": 154.5,
+        "512": 172.86,
+        "1024": 258.66,
+        "2048": 398.47
+      },
+      "full_window_ppl": {
+        "256": 154.5,
+        "512": 158.02,
+        "1024": 189.93,
+        "2048": 258.24
+      }
+    }
+  },
+  "exp8b_causal_quant": {
+    "M1. SU(2) + Decay + 3T": {
+      "qlinear_input_max_rms": {
+        "qkv": 2.0,
+        "proj": 8.28,
+        "ffn_in": 2.0,
+        "ffn_swiglu_mid": 39.31
+      },
+      "causal_posthoc_ppl": {
+        "FP16": 151.98,
+        "W8A8": 152.0,
+        "W4A8": 152.65,
+        "W4A4": 156.17,
+        "W2A4": 414.92
+      },
+      "fp16_cont_ppl": 149.01,
+      "causal_w2a4_qat_ppl": 156.81,
+      "delta_vs_fp16_cont": 7.8,
+      "wall_cont_s": 109.3,
+      "wall_qat_s": 117.7
+    },
+    "M3. Llama + Decay + 3T": {
+      "qlinear_input_max_rms": {
+        "qkv": 4.7,
+        "proj": 9.01,
+        "ffn_in": 4.79,
+        "ffn_swiglu_mid": 35.75
+      },
+      "causal_posthoc_ppl": {
+        "FP16": 129.38,
+        "W8A8": 129.41,
+        "W4A8": 130.85,
+        "W4A4": 138.59,
+        "W2A4": 206.22
+      },
+      "fp16_cont_ppl": 126.42,
+      "causal_w2a4_qat_ppl": 142.03,
+      "delta_vs_fp16_cont": 15.61,
+      "wall_cont_s": 60.4,
+      "wall_qat_s": 68.8
+    },
+    "M4. Llama No-Decay (RoPE)+3T": {
+      "qlinear_input_max_rms": {
+        "qkv": 5.14,
+        "proj": 9.38,
+        "ffn_in": 5.15,
+        "ffn_swiglu_mid": 34.83
+      },
+      "causal_posthoc_ppl": {
+        "FP16": 151.05,
+        "W8A8": 151.08,
+        "W4A8": 152.65,
+        "W4A4": 160.25,
+        "W2A4": 263.44
+      },
+      "fp16_cont_ppl": 146.59,
+      "causal_w2a4_qat_ppl": 160.91,
+      "delta_vs_fp16_cont": 14.32,
+      "wall_cont_s": 59.1,
+      "wall_qat_s": 67.4
+    }
+  }
+}

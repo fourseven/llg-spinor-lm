@@ -313,9 +313,10 @@ class ThreeTierMem(nn.Module):
         return scores[:, :, :-1] / (scores.sum(dim=-1, keepdim=True) + 1.0)
 
     def enrich_and_add_copy(self, idx, h, lm_head, norm_f):
+        B, T = idx.shape
         x0 = idx.long()
-        x1 = F.pad(x0[:, :-1], (1, 0), value=0)
-        x2 = F.pad(x0[:, :-2], (2, 0), value=0)
+        x1 = F.pad(x0, (1, 0), value=0)[:, :T]
+        x2 = F.pad(x0, (2, 0), value=0)[:, :T]
         mask = self.n_buckets - 1
         h2 = ((x0 * 2654435761) ^ (x1 * 2246822519)) & mask
         h3 = ((h2 * 3266489917) ^ (x2 * 668265263)) & mask
@@ -359,9 +360,9 @@ class SU2Block(nn.Module):
         B, T, S, _ = q_state.shape
         D = self.d_model
         q, k, v = self.qkv(q_state.view(B, T, D)).chunk(3, dim=-1)
-        q = apply_su2_spinor_rope(F.normalize(q.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin)
-        k = apply_su2_spinor_rope(F.normalize(k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin)
         v = v.view(B, T, self.n_heads, self.head_dim).transpose(1, 2)
+        q = apply_su2_spinor_rope(F.normalize(q.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin).to(v.dtype)
+        k = apply_su2_spinor_rope(F.normalize(k.view(B, T, self.n_heads, self.head_dim).transpose(1, 2), dim=-1), cos, sin).to(v.dtype)
         rates = F.softplus(self.raw_decay)
         powers = 1.0 + F.softplus(self.raw_power)
         attn_fn = triton_su2_quartic_attn if self.use_triton else ref_su2_quartic_attn
@@ -490,7 +491,7 @@ if __name__ == "__main__":
     s_ms = [attn_scaling[t]["sdpa_ms"] for t in Ts]
     axes[0].plot(Ts, u_ms, marker="s", linewidth=2, color="tab:gray", label="Unfused PyTorch Quartic SU(2)")
     axes[0].plot(Ts, t_ms, marker="o", linewidth=2.5, color="tab:red", label="Fused Triton Flash-Quartic SU(2)")
-    axes[0].plot(Ts, s_ms, marker="^", linewidth=2, linestyle="--", color="tab:blue", label="PyTorch SDPA FlashAttention (Llama)")
+    axes[0].plot(Ts, s_ms, marker="^", linewidth=2, linestyle="--", color="tab:blue", label="PyTorch Causal SDPA (Llama-style)")
     axes[0].set_title("Attention Fwd+Bwd Latency vs Context Length (T4, FP16)")
     axes[0].set_xlabel("Sequence Length T")
     axes[0].set_ylabel("Latency (ms, lower is better)")
