@@ -1,0 +1,83 @@
+{
+  "5A. LLG + Larmor-RoPE + SwiGLU-SpinTorque (S^2)": {
+    "params_M": 20.45,
+    "val_loss_clean": 5.2327,
+    "val_ppl_clean": 187.31,
+    "val_loss_noisy025": 6.4516,
+    "val_ppl_noisy025": 633.7,
+    "S_act": 1.73,
+    "mean_radius": 1.0,
+    "layer_radii": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "learned_mean_p_per_layer": [
+      4.25,
+      4.28,
+      4.37,
+      4.4,
+      4.35,
+      4.32
+    ],
+    "wall_s": 1323.2,
+    "k_tok_per_s": 9.3
+  },
+  "5B. LLB Bloch-Ball + Larmor-RoPE + SwiGLU-SpinTorque": {
+    "params_M": 20.45,
+    "val_loss_clean": 5.2884,
+    "val_ppl_clean": 198.02,
+    "val_loss_noisy025": 6.51,
+    "val_ppl_noisy025": 671.85,
+    "S_act": 2.02,
+    "mean_radius": 0.756,
+    "layer_radii": [
+      0.697,
+      0.739,
+      0.756,
+      0.779,
+      0.791,
+      0.775
+    ],
+    "learned_mean_p_per_layer": [
+      4.24,
+      4.29,
+      4.36,
+      4.39,
+      4.38,
+      4.33
+    ],
+    "wall_s": 1363.9,
+    "k_tok_per_s": 9.0
+  },
+  "5C. LLB Bloch-Ball -> 2-bit + Noisy sLLB (QAT@1200)": {
+    "params_M": 20.45,
+    "val_loss_clean": 5.4883,
+    "val_ppl_clean": 241.85,
+    "val_loss_noisy025": 5.9571,
+    "val_ppl_noisy025": 386.49,
+    "S_act": 2.02,
+    "mean_radius": 0.791,
+    "layer_radii": [
+      0.705,
+      0.763,
+      0.792,
+      0.812,
+      0.841,
+      0.834
+    ],
+    "learned_mean_p_per_layer": [
+      4.25,
+      4.3,
+      4.36,
+      4.39,
+      4.38,
+      4.32
+    ],
+    "wall_s": 1366.6,
+    "k_tok_per_s": 9.0
+  }
+}

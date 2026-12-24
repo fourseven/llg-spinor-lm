@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llg-spinor-lm"
+version = "0.1.0"
+description = "Landau-Lifshitz-Gilbert & Complex SU(2) Spinor Language Models with Fused Triton Kernels"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.2",
+    "numpy",
+]
+
+[project.optional-dependencies]
+gpu = ["triton>=2.2"]
+experiments = ["tiktoken", "datasets", "matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["llg_spinor*"]

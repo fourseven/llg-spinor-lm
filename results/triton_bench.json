@@ -1,0 +1,119 @@
+{
+  "exactness": {
+    "attn_fp32": {
+      "out": 4.0531158447265625e-06,
+      "dq": 1.52587890625e-05,
+      "dk": 1.239776611328125e-05,
+      "dv": 3.814697265625e-06,
+      "drate_rel": 3.6841100836682017e-07,
+      "dpow_rel": 1.8779099946186761e-06
+    },
+    "step_fp32": {
+      "out": 6.705522537231445e-07,
+      "dq": 6.198883056640625e-06,
+      "dH": 1.6689300537109375e-06,
+      "dom_rel": 2.3760217970902886e-07,
+      "dom0_rel": 2.1286267326559027e-07,
+      "dgam_rel": 3.357953630711563e-07
+    },
+    "attn_fp16": {
+      "out": 0.001953125,
+      "dq": 0.01171875,
+      "dk": 0.01171875,
+      "dv": 0.0009765625,
+      "drate_rel": 0.00021730808657594025,
+      "dpow_rel": 0.0012356676161289215
+    },
+    "step_fp16": {
+      "out": 0.00048828125,
+      "dq": 0.001953125,
+      "dH": 0.0009765625,
+      "dom_rel": 1.794595334558835e-07,
+      "dom0_rel": 2.73909364523206e-07,
+      "dgam_rel": 2.2078296524341567e-07
+    },
+    "fast_copy_diff": 0.0
+  },
+  "attn_scaling": {
+    "256": {
+      "triton_ms": 5.3,
+      "triton_fwd_ms": 1.0,
+      "triton_mb": 26.8,
+      "sdpa_ms": 0.49,
+      "sdpa_fwd_ms": 0.11,
+      "sdpa_mb": 31.2,
+      "unfused_ms": 4.82,
+      "unfused_mb": 146.7,
+      "speedup_vs_unfused": 0.91,
+      "ratio_vs_sdpa": 10.81
+    },
+    "512": {
+      "triton_ms": 9.73,
+      "triton_fwd_ms": 1.49,
+      "triton_mb": 36.1,
+      "sdpa_ms": 0.7,
+      "sdpa_fwd_ms": 0.14,
+      "sdpa_mb": 44.8,
+      "unfused_ms": 16.14,
+      "unfused_mb": 508.4,
+      "speedup_vs_unfused": 1.66,
+      "ratio_vs_sdpa": 13.85
+    },
+    "1024": {
+      "triton_ms": 28.48,
+      "triton_fwd_ms": 5.34,
+      "triton_mb": 55.2,
+      "sdpa_ms": 2.13,
+      "sdpa_fwd_ms": 0.42,
+      "sdpa_mb": 72.5,
+      "unfused_ms": 63.21,
+      "unfused_mb": 1935.1,
+      "speedup_vs_unfused": 2.22,
+      "ratio_vs_sdpa": 13.37
+    },
+    "2048": {
+      "triton_ms": 109.98,
+      "triton_fwd_ms": 20.17,
+      "triton_mb": 93.3,
+      "sdpa_ms": 9.25,
+      "sdpa_fwd_ms": 1.95,
+      "sdpa_mb": 128.0,
+      "unfused_ms": 250.25,
+      "unfused_mb": 7594.4,
+      "speedup_vs_unfused": 2.28,
+      "ratio_vs_sdpa": 11.88
+    }
+  },
+  "full_models": {
+    "6A Unfused PyTorch SU(2)": {
+      "ms_per_step": 440.0,
+      "k_tok_per_s": 18.6,
+      "peak_mb": 7463.0
+    },
+    "6A Fused Triton SU(2)": {
+      "ms_per_step": 248.6,
+      "k_tok_per_s": 33.0,
+      "peak_mb": 5315.0
+    },
+    "R4 Modern Llama (SDPA)": {
+      "ms_per_step": 173.8,
+      "k_tok_per_s": 47.1,
+      "peak_mb": 5206.0
+    },
+    "6B Unfused SU(2)+3-Tier": {
+      "ms_per_step": 653.7,
+      "k_tok_per_s": 12.5,
+      "peak_mb": 11807.0
+    },
+    "6B Fused Triton SU(2)+Fast 3-Tier": {
+      "ms_per_step": 274.3,
+      "k_tok_per_s": 29.9,
+      "peak_mb": 5547.0
+    },
+    "6C Llama + Fast 3-Tier": {
+      "ms_per_step": 198.1,
+      "k_tok_per_s": 41.4,
+      "peak_mb": 5438.0
+    }
+  }
+}

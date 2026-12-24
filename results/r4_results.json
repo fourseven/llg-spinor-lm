@@ -1,0 +1,78 @@
+{
+  "4a": {
+    "llama": {
+      "overall": 7.958984375,
+      "Near (1-16)": 6.955471177079738,
+      "Mid (17-32)": 8.24826326603829,
+      "Far (33-48)": 8.598940061207733
+    },
+    "quartic_llg_clean": {
+      "overall": 8.347981770833334,
+      "Near (1-16)": 7.569790339395343,
+      "Mid (17-32)": 8.52970894038656,
+      "Far (33-48)": 8.930556584895871
+    },
+    "quartic_llg_noisy": {
+      "overall": 8.382161458333334,
+      "Near (1-16)": 7.601899027327466,
+      "Mid (17-32)": 8.292079207920793,
+      "Far (33-48)": 9.58853238265003
+    },
+    "posthoc_2b_noisy": {
+      "overall": 7.548828125,
+      "Near (1-16)": 7.6266759533344946,
+      "Mid (17-32)": 7.679961089494164,
+      "Far (33-48)": 7.146062373794032
+    },
+    "postgrok_2b_clean": {
+      "overall": 8.128255208333334,
+      "Near (1-16)": 6.969224551071078,
+      "Mid (17-32)": 8.447302281554983,
+      "Far (33-48)": 8.89202017205577
+    },
+    "postgrok_2b_noisy": {
+      "overall": 8.484700520833334,
+      "Near (1-16)": 7.048740671641791,
+      "Mid (17-32)": 8.770619560981945,
+      "Far (33-48)": 9.657574859175808
+    }
+  },
+  "4b": {
+    "1. Modern Llama (RoPE+SwiGLU+RMSNorm)": {
+      "params_M": 20.45,
+      "val_loss_clean": 5.0923,
+      "val_ppl_clean": 162.77,
+      "val_loss_noisy025": null,
+      "val_ppl_noisy025": null,
+      "wall_s": 1025.6,
+      "k_tok_per_s": 12.0
+    },
+    "2. Quartic-LLG (p=4) + SwiGLU (No Softmax)": {
+      "params_M": 20.52,
+      "val_loss_clean": 5.2118,
+      "val_ppl_clean": 183.43,
+      "val_loss_noisy025": 5.5432,
+      "val_ppl_noisy025": 255.49,
+      "wall_s": 1199.0,
+      "k_tok_per_s": 10.2
+    },
+    "3. Full Spintronic Quartic-LLG (p=4, All-LLG, No MLP)": {
+      "params_M": 20.53,
+      "val_loss_clean": 5.4126,
+      "val_ppl_clean": 224.22,
+      "val_loss_noisy025": 6.0511,
+      "val_ppl_noisy025": 424.56,
+      "wall_s": 1287.6,
+      "k_tok_per_s": 9.5
+    },
+    "4. Full Spintronic -> 2-bit+Noisy sLLG (QAT@1200)": {
+      "params_M": 20.53,
+      "val_loss_clean": 5.5238,
+      "val_ppl_clean": 250.59,
+      "val_loss_noisy025": 5.7994,
+      "val_ppl_noisy025": 330.11,
+      "wall_s": 1289.3,
+      "k_tok_per_s": 9.5
+    }
+  }
+}

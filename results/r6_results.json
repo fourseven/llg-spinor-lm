@@ -1,0 +1,44 @@
+{
+  "6A. Complex SU(2) Spinor (Pure Neural, No Softmax/MLP)": {
+    "neural_params_M": 20.45,
+    "total_params_M": 20.45,
+    "val_loss_clean": 5.1904,
+    "val_ppl_clean": 179.54,
+    "val_loss_noisy025": 6.2186,
+    "val_ppl_noisy025": 502.01,
+    "S_act": 2.0,
+    "gates_hash_copy": null,
+    "wall_s": 1323.4,
+    "k_tok_per_s": 9.3
+  },
+  "6B. Complex SU(2) + 3-Tier Memory (Glial + 32MiB Hash + CopyRadar)": {
+    "neural_params_M": 20.57,
+    "total_params_M": 28.96,
+    "val_loss_clean": 5.0297,
+    "val_ppl_clean": 152.89,
+    "val_loss_noisy025": 6.0784,
+    "val_ppl_noisy025": 436.34,
+    "S_act": 2.0,
+    "gates_hash_copy": [
+      0.989,
+      1.446
+    ],
+    "wall_s": 1597.1,
+    "k_tok_per_s": 7.7
+  },
+  "6C. Modern Llama + 3-Tier Memory (Fair Control)": {
+    "neural_params_M": 20.57,
+    "total_params_M": 28.96,
+    "val_loss_clean": 5.0019,
+    "val_ppl_clean": 148.69,
+    "val_loss_noisy025": null,
+    "val_ppl_noisy025": null,
+    "S_act": 8.38,
+    "gates_hash_copy": [
+      0.91,
+      1.546
+    ],
+    "wall_s": 1213.4,
+    "k_tok_per_s": 10.1
+  }
+}
