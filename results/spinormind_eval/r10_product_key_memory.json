@@ -1,0 +1,46 @@
+{
+  "wikitext103_bpe": {
+    "su2_pure": {
+      "params": 17977916,
+      "val_ppl": 1237.74,
+      "tok_s": 22674,
+      "time_s": 216.8
+    },
+    "su2_ngram": {
+      "params": 22172221,
+      "val_ppl": 1365.46,
+      "tok_s": 22407,
+      "time_s": 219.4
+    },
+    "su2_pk": {
+      "params": 22209085,
+      "val_ppl": 1249.61,
+      "tok_s": 22239,
+      "time_s": 221.0
+    },
+    "su2_hybrid": {
+      "params": 22206014,
+      "val_ppl": 1569.42,
+      "tok_s": 22162,
+      "time_s": 221.8
+    },
+    "llama_ngram": {
+      "params": 22175257,
+      "val_ppl": 1019.71,
+      "tok_s": 35511,
+      "time_s": 138.4
+    },
+    "llama_pk": {
+      "params": 22212121,
+      "val_ppl": 1026.52,
+      "tok_s": 35023,
+      "time_s": 140.3
+    }
+  },
+  "paraphrase_probe": {
+    "exact_hash_seen": 100.0,
+    "exact_hash_unseen": 0.39,
+    "product_key_seen": 100.0,
+    "product_key_unseen": 1.95
+  }
+}

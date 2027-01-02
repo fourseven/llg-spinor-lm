@@ -1,0 +1,10 @@
+{
+  "parity_matches": "20/20",
+  "cold_median_ttft_ms": 251.6,
+  "warm_median_ttft_ms": 25.3,
+  "ttft_speedup": 9.95,
+  "cold_median_total_ms": 467.9,
+  "warm_median_total_ms": 242.2,
+  "total_speedup": 1.93,
+  "cached_prefix_tokens": 607
+}

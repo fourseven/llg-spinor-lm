@@ -1,0 +1,1340 @@
+{
+  "env": {
+    "gpu": "Tesla T4",
+    "pytorch": "2.14.1+cu130",
+    "cuda": "13.0"
+  },
+  "track_a": {
+    "base_models": {
+      "llama_decay": {
+        "train_steps": 1896,
+        "train_s": 60.02,
+        "lengths": {
+          "256": {
+            "copy_acc": 5.47,
+            "overwrite_acc": 8.59,
+            "ms_per_ex": 0.303
+          },
+          "512": {
+            "copy_acc": 5.47,
+            "overwrite_acc": 8.59,
+            "ms_per_ex": 0.689
+          },
+          "1024": {
+            "copy_acc": 6.25,
+            "overwrite_acc": 6.25,
+            "ms_per_ex": 2.069
+          },
+          "2048": {
+            "copy_acc": 1.56,
+            "overwrite_acc": 2.34,
+            "ms_per_ex": 7.757
+          },
+          "4096": {
+            "copy_acc": 7.81,
+            "overwrite_acc": 3.12,
+            "ms_per_ex": 39.087
+          }
+        }
+      },
+      "llama_3tier": {
+        "train_steps": 1572,
+        "train_s": 60.02,
+        "lengths": {
+          "256": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "ms_per_ex": 0.376
+          },
+          "512": {
+            "copy_acc": 6.25,
+            "overwrite_acc": 100.0,
+            "ms_per_ex": 1.031
+          },
+          "1024": {
+            "copy_acc": 4.69,
+            "overwrite_acc": 100.0,
+            "ms_per_ex": 3.382
+          },
+          "2048": {
+            "copy_acc": 2.34,
+            "overwrite_acc": 73.44,
+            "ms_per_ex": 13.443
+          },
+          "4096": {
+            "copy_acc": 4.69,
+            "overwrite_acc": 37.5,
+            "ms_per_ex": 67.045
+          }
+        }
+      }
+    },
+    "wmem_fit_s": 28.95,
+    "wmem_params": 578,
+    "wmem_gains": {
+      "g_h0": 2.4887,
+      "g_hL": 0.4513,
+      "ratio_h0_over_hL": 5.515
+    },
+    "keyers": {
+      "lexical_exact": {
+        "lengths": {
+          "256": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "prefill_ms": 0.0,
+            "query_ms": 0.0024,
+            "index_kb": 0.25
+          },
+          "512": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "prefill_ms": 0.0,
+            "query_ms": 0.0032,
+            "index_kb": 0.5
+          },
+          "1024": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "prefill_ms": 0.0,
+            "query_ms": 0.004,
+            "index_kb": 1.0
+          },
+          "2048": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "prefill_ms": 0.0,
+            "query_ms": 0.0059,
+            "index_kb": 2.0
+          },
+          "4096": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 100.0,
+            "prefill_ms": 0.0,
+            "query_ms": 0.017,
+            "index_kb": 4.0
+          }
+        }
+      },
+      "hL_cosine_r0": {
+        "lengths": {
+          "256": {
+            "copy_acc": 1.56,
+            "overwrite_acc": 2.34,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0134,
+            "index_kb": 23.62
+          },
+          "512": {
+            "copy_acc": 3.12,
+            "overwrite_acc": 3.12,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0243,
+            "index_kb": 47.62
+          },
+          "1024": {
+            "copy_acc": 3.12,
+            "overwrite_acc": 4.69,
+            "prefill_ms": 2.02,
+            "query_ms": 0.0473,
+            "index_kb": 95.62
+          },
+          "2048": {
+            "copy_acc": 7.03,
+            "overwrite_acc": 5.47,
+            "prefill_ms": 7.776,
+            "query_ms": 0.0949,
+            "index_kb": 191.62
+          },
+          "4096": {
+            "copy_acc": 1.56,
+            "overwrite_acc": 8.59,
+            "prefill_ms": 39.696,
+            "query_ms": 0.2038,
+            "index_kb": 383.62
+          }
+        }
+      },
+      "hL_cosine_rec": {
+        "lengths": {
+          "256": {
+            "copy_acc": 1.56,
+            "overwrite_acc": 2.34,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0134,
+            "index_kb": 23.62
+          },
+          "512": {
+            "copy_acc": 3.12,
+            "overwrite_acc": 3.12,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0243,
+            "index_kb": 47.62
+          },
+          "1024": {
+            "copy_acc": 3.12,
+            "overwrite_acc": 3.91,
+            "prefill_ms": 2.02,
+            "query_ms": 0.0473,
+            "index_kb": 95.62
+          },
+          "2048": {
+            "copy_acc": 5.47,
+            "overwrite_acc": 5.47,
+            "prefill_ms": 7.776,
+            "query_ms": 0.0949,
+            "index_kb": 191.62
+          },
+          "4096": {
+            "copy_acc": 1.56,
+            "overwrite_acc": 8.59,
+            "prefill_ms": 39.696,
+            "query_ms": 0.2038,
+            "index_kb": 383.62
+          }
+        }
+      },
+      "h0_cosine_r0": {
+        "lengths": {
+          "256": {
+            "copy_acc": 99.22,
+            "overwrite_acc": 25.78,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0113,
+            "index_kb": 23.62
+          },
+          "512": {
+            "copy_acc": 89.06,
+            "overwrite_acc": 26.56,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0218,
+            "index_kb": 47.62
+          },
+          "1024": {
+            "copy_acc": 80.47,
+            "overwrite_acc": 18.75,
+            "prefill_ms": 2.02,
+            "query_ms": 0.0449,
+            "index_kb": 95.62
+          },
+          "2048": {
+            "copy_acc": 71.09,
+            "overwrite_acc": 21.09,
+            "prefill_ms": 7.776,
+            "query_ms": 0.0887,
+            "index_kb": 191.62
+          },
+          "4096": {
+            "copy_acc": 55.47,
+            "overwrite_acc": 22.66,
+            "prefill_ms": 39.696,
+            "query_ms": 0.1913,
+            "index_kb": 383.62
+          }
+        }
+      },
+      "h0_cosine_rec": {
+        "lengths": {
+          "256": {
+            "copy_acc": 77.34,
+            "overwrite_acc": 92.97,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0113,
+            "index_kb": 23.62
+          },
+          "512": {
+            "copy_acc": 58.59,
+            "overwrite_acc": 92.19,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0218,
+            "index_kb": 47.62
+          },
+          "1024": {
+            "copy_acc": 46.09,
+            "overwrite_acc": 84.38,
+            "prefill_ms": 2.02,
+            "query_ms": 0.0449,
+            "index_kb": 95.62
+          },
+          "2048": {
+            "copy_acc": 32.03,
+            "overwrite_acc": 76.56,
+            "prefill_ms": 7.776,
+            "query_ms": 0.0887,
+            "index_kb": 191.62
+          },
+          "4096": {
+            "copy_acc": 22.66,
+            "overwrite_acc": 57.81,
+            "prefill_ms": 39.696,
+            "query_ms": 0.1913,
+            "index_kb": 383.62
+          }
+        }
+      },
+      "wmem_salience_r0": {
+        "lengths": {
+          "256": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 30.47,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0281,
+            "index_kb": 15.75
+          },
+          "512": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 34.38,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0754,
+            "index_kb": 31.75
+          },
+          "1024": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 35.94,
+            "prefill_ms": 2.02,
+            "query_ms": 0.1021,
+            "index_kb": 63.75
+          },
+          "2048": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 37.5,
+            "prefill_ms": 7.776,
+            "query_ms": 0.2009,
+            "index_kb": 127.75
+          },
+          "4096": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 37.5,
+            "prefill_ms": 39.696,
+            "query_ms": 0.4331,
+            "index_kb": 255.75
+          }
+        }
+      },
+      "wmem_salience_rec": {
+        "lengths": {
+          "256": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 94.53,
+            "prefill_ms": 0.384,
+            "query_ms": 0.0281,
+            "index_kb": 15.75
+          },
+          "512": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 86.72,
+            "prefill_ms": 0.701,
+            "query_ms": 0.0754,
+            "index_kb": 31.75
+          },
+          "1024": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 96.09,
+            "prefill_ms": 2.02,
+            "query_ms": 0.1021,
+            "index_kb": 63.75
+          },
+          "2048": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 89.06,
+            "prefill_ms": 7.776,
+            "query_ms": 0.2009,
+            "index_kb": 127.75
+          },
+          "4096": {
+            "copy_acc": 100.0,
+            "overwrite_acc": 91.41,
+            "prefill_ms": 39.696,
+            "query_ms": 0.4331,
+            "index_kb": 255.75
+          }
+        }
+      }
+    }
+  },
+  "wall_s": 390.24,
+  "track_b": {
+    "model_id": "Qwen/Qwen3-0.6B",
+    "d_model": 1024,
+    "n_layers": 28,
+    "mid_layer": 14,
+    "wd_scaled": 0.08533,
+    "adapters": {
+      "wmem_unscaled": {
+        "params": 3074,
+        "fit_s": 37.88,
+        "g_first": 1.0417,
+        "g_second": 1.2285,
+        "ratio_first_over_second": 0.848
+      },
+      "wmem_scaled": {
+        "params": 3074,
+        "fit_s": 38.24,
+        "g_first": 1.0402,
+        "g_second": 1.2314,
+        "ratio_first_over_second": 0.845
+      },
+      "wmem_h0_hmid": {
+        "params": 3074,
+        "fit_s": 37.87,
+        "g_first": 2.3291,
+        "g_second": 0.5444,
+        "ratio_first_over_second": 4.278
+      }
+    },
+    "benchmarks": {
+      "verbatim_niah": {
+        "2k": {
+          "n_clauses": 128,
+          "total_tokens": 1603,
+          "n_queries": 16,
+          "doc_prefill_ms": 228.9,
+          "neural_index_build_ms": 263.4,
+          "bm25_build_ms": 2.68,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2.68,
+              "query_ms": 0.2,
+              "index_kb": 22.29
+            },
+            "h0_mean": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 228.9,
+              "query_ms": 50.06,
+              "index_kb": 256.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 228.9,
+              "query_ms": 46.1,
+              "index_kb": 256.0
+            },
+            "hL_mean": {
+              "top1": 37.5,
+              "top5": 100.0,
+              "prefill_ms": 228.9,
+              "query_ms": 46.08,
+              "index_kb": 256.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 228.9,
+              "query_ms": 46.08,
+              "index_kb": 64.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 228.9,
+              "query_ms": 46.07,
+              "index_kb": 64.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 228.9,
+              "query_ms": 46.08,
+              "index_kb": 64.0
+            }
+          }
+        },
+        "4k": {
+          "n_clauses": 256,
+          "total_tokens": 3197,
+          "n_queries": 16,
+          "doc_prefill_ms": 445.5,
+          "neural_index_build_ms": 348.8,
+          "bm25_build_ms": 3.35,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 3.35,
+              "query_ms": 0.26,
+              "index_kb": 40.02
+            },
+            "h0_mean": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 445.5,
+              "query_ms": 43.58,
+              "index_kb": 512.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 445.5,
+              "query_ms": 43.59,
+              "index_kb": 512.0
+            },
+            "hL_mean": {
+              "top1": 43.75,
+              "top5": 100.0,
+              "prefill_ms": 445.5,
+              "query_ms": 43.58,
+              "index_kb": 512.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 445.5,
+              "query_ms": 43.57,
+              "index_kb": 128.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 445.5,
+              "query_ms": 43.55,
+              "index_kb": 128.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 445.5,
+              "query_ms": 43.55,
+              "index_kb": 128.0
+            }
+          }
+        },
+        "8k": {
+          "n_clauses": 512,
+          "total_tokens": 6385,
+          "n_queries": 16,
+          "doc_prefill_ms": 1142.6,
+          "neural_index_build_ms": 841.5,
+          "bm25_build_ms": 5.33,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 5.33,
+              "query_ms": 0.79,
+              "index_kb": 75.55
+            },
+            "h0_mean": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.1,
+              "index_kb": 1024.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.09,
+              "index_kb": 1024.0
+            },
+            "hL_mean": {
+              "top1": 37.5,
+              "top5": 100.0,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.09,
+              "index_kb": 1024.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.08,
+              "index_kb": 256.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.07,
+              "index_kb": 256.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 1142.6,
+              "query_ms": 54.07,
+              "index_kb": 256.0
+            }
+          }
+        },
+        "16k": {
+          "n_clauses": 1024,
+          "total_tokens": 12795,
+          "n_queries": 16,
+          "doc_prefill_ms": 2491.5,
+          "neural_index_build_ms": 1428.4,
+          "bm25_build_ms": 8.42,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 8.42,
+              "query_ms": 0.9,
+              "index_kb": 145.65
+            },
+            "h0_mean": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.65,
+              "index_kb": 2048.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 18.75,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.64,
+              "index_kb": 2048.0
+            },
+            "hL_mean": {
+              "top1": 56.25,
+              "top5": 100.0,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.63,
+              "index_kb": 2048.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.63,
+              "index_kb": 512.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.62,
+              "index_kb": 512.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 2491.5,
+              "query_ms": 42.62,
+              "index_kb": 512.0
+            }
+          }
+        }
+      },
+      "entity_paraphrase": {
+        "2k": {
+          "n_clauses": 128,
+          "total_tokens": 1603,
+          "n_queries": 16,
+          "doc_prefill_ms": 186.1,
+          "neural_index_build_ms": 173.0,
+          "bm25_build_ms": 1.16,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 1.16,
+              "query_ms": 0.11,
+              "index_kb": 22.29
+            },
+            "h0_mean": {
+              "top1": 62.5,
+              "top5": 100.0,
+              "prefill_ms": 186.1,
+              "query_ms": 43.86,
+              "index_kb": 256.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 186.1,
+              "query_ms": 43.86,
+              "index_kb": 256.0
+            },
+            "hL_mean": {
+              "top1": 43.75,
+              "top5": 93.75,
+              "prefill_ms": 186.1,
+              "query_ms": 43.84,
+              "index_kb": 256.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 186.1,
+              "query_ms": 43.84,
+              "index_kb": 64.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 186.1,
+              "query_ms": 43.85,
+              "index_kb": 64.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 186.1,
+              "query_ms": 43.83,
+              "index_kb": 64.0
+            }
+          }
+        },
+        "4k": {
+          "n_clauses": 256,
+          "total_tokens": 3197,
+          "n_queries": 16,
+          "doc_prefill_ms": 458.9,
+          "neural_index_build_ms": 363.4,
+          "bm25_build_ms": 2.0,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 2.0,
+              "query_ms": 0.15,
+              "index_kb": 40.02
+            },
+            "h0_mean": {
+              "top1": 62.5,
+              "top5": 100.0,
+              "prefill_ms": 458.9,
+              "query_ms": 42.24,
+              "index_kb": 512.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 458.9,
+              "query_ms": 42.24,
+              "index_kb": 512.0
+            },
+            "hL_mean": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 458.9,
+              "query_ms": 42.22,
+              "index_kb": 512.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 458.9,
+              "query_ms": 42.21,
+              "index_kb": 128.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 458.9,
+              "query_ms": 42.2,
+              "index_kb": 128.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 458.9,
+              "query_ms": 42.21,
+              "index_kb": 128.0
+            }
+          }
+        },
+        "8k": {
+          "n_clauses": 512,
+          "total_tokens": 6385,
+          "n_queries": 16,
+          "doc_prefill_ms": 1175.6,
+          "neural_index_build_ms": 718.0,
+          "bm25_build_ms": 7.04,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 7.04,
+              "query_ms": 0.28,
+              "index_kb": 75.55
+            },
+            "h0_mean": {
+              "top1": 62.5,
+              "top5": 100.0,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.54,
+              "index_kb": 1024.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.53,
+              "index_kb": 1024.0
+            },
+            "hL_mean": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.52,
+              "index_kb": 1024.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.51,
+              "index_kb": 256.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.51,
+              "index_kb": 256.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 1175.6,
+              "query_ms": 43.51,
+              "index_kb": 256.0
+            }
+          }
+        },
+        "16k": {
+          "n_clauses": 1024,
+          "total_tokens": 12795,
+          "n_queries": 16,
+          "doc_prefill_ms": 2421.0,
+          "neural_index_build_ms": 1682.3,
+          "bm25_build_ms": 7.0,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 7.0,
+              "query_ms": 0.42,
+              "index_kb": 145.65
+            },
+            "h0_mean": {
+              "top1": 62.5,
+              "top5": 100.0,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.69,
+              "index_kb": 2048.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 18.75,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.69,
+              "index_kb": 2048.0
+            },
+            "hL_mean": {
+              "top1": 62.5,
+              "top5": 100.0,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.69,
+              "index_kb": 2048.0
+            },
+            "wmem_unscaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.67,
+              "index_kb": 512.0
+            },
+            "wmem_scaled": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.66,
+              "index_kb": 512.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 93.75,
+              "top5": 100.0,
+              "prefill_ms": 2421.0,
+              "query_ms": 43.67,
+              "index_kb": 512.0
+            }
+          }
+        }
+      },
+      "zero_overlap_paraphrase": {
+        "2k": {
+          "n_clauses": 128,
+          "total_tokens": 1561,
+          "n_queries": 24,
+          "doc_prefill_ms": 185.5,
+          "neural_index_build_ms": 179.5,
+          "bm25_build_ms": 1.07,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 1.07,
+              "query_ms": 0.08,
+              "index_kb": 24.57
+            },
+            "h0_mean": {
+              "top1": 66.67,
+              "top5": 95.83,
+              "prefill_ms": 185.5,
+              "query_ms": 42.88,
+              "index_kb": 256.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 185.5,
+              "query_ms": 42.87,
+              "index_kb": 256.0
+            },
+            "hL_mean": {
+              "top1": 58.33,
+              "top5": 87.5,
+              "prefill_ms": 185.5,
+              "query_ms": 42.87,
+              "index_kb": 256.0
+            },
+            "wmem_unscaled": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 185.5,
+              "query_ms": 42.86,
+              "index_kb": 64.0
+            },
+            "wmem_scaled": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 185.5,
+              "query_ms": 42.85,
+              "index_kb": 64.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 45.83,
+              "top5": 66.67,
+              "prefill_ms": 185.5,
+              "query_ms": 42.86,
+              "index_kb": 64.0
+            }
+          }
+        },
+        "4k": {
+          "n_clauses": 256,
+          "total_tokens": 3162,
+          "n_queries": 24,
+          "doc_prefill_ms": 472.0,
+          "neural_index_build_ms": 343.9,
+          "bm25_build_ms": 2.13,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 2.13,
+              "query_ms": 0.1,
+              "index_kb": 42.41
+            },
+            "h0_mean": {
+              "top1": 66.67,
+              "top5": 95.83,
+              "prefill_ms": 472.0,
+              "query_ms": 41.83,
+              "index_kb": 512.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 472.0,
+              "query_ms": 41.82,
+              "index_kb": 512.0
+            },
+            "hL_mean": {
+              "top1": 66.67,
+              "top5": 87.5,
+              "prefill_ms": 472.0,
+              "query_ms": 41.82,
+              "index_kb": 512.0
+            },
+            "wmem_unscaled": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 472.0,
+              "query_ms": 41.81,
+              "index_kb": 128.0
+            },
+            "wmem_scaled": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 472.0,
+              "query_ms": 41.81,
+              "index_kb": 128.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 45.83,
+              "top5": 62.5,
+              "prefill_ms": 472.0,
+              "query_ms": 41.81,
+              "index_kb": 128.0
+            }
+          }
+        },
+        "8k": {
+          "n_clauses": 512,
+          "total_tokens": 6326,
+          "n_queries": 24,
+          "doc_prefill_ms": 1159.3,
+          "neural_index_build_ms": 754.7,
+          "bm25_build_ms": 3.58,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 3.58,
+              "query_ms": 0.15,
+              "index_kb": 76.71
+            },
+            "h0_mean": {
+              "top1": 66.67,
+              "top5": 95.83,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.98,
+              "index_kb": 1024.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.98,
+              "index_kb": 1024.0
+            },
+            "hL_mean": {
+              "top1": 70.83,
+              "top5": 87.5,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.97,
+              "index_kb": 1024.0
+            },
+            "wmem_unscaled": {
+              "top1": 87.5,
+              "top5": 100.0,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.96,
+              "index_kb": 256.0
+            },
+            "wmem_scaled": {
+              "top1": 87.5,
+              "top5": 100.0,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.97,
+              "index_kb": 256.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 45.83,
+              "top5": 62.5,
+              "prefill_ms": 1159.3,
+              "query_ms": 42.95,
+              "index_kb": 256.0
+            }
+          }
+        },
+        "16k": {
+          "n_clauses": 1024,
+          "total_tokens": 12728,
+          "n_queries": 24,
+          "doc_prefill_ms": 2322.6,
+          "neural_index_build_ms": 1448.0,
+          "bm25_build_ms": 6.84,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 6.84,
+              "query_ms": 0.23,
+              "index_kb": 147.96
+            },
+            "h0_mean": {
+              "top1": 66.67,
+              "top5": 95.83,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.17,
+              "index_kb": 2048.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 12.5,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.17,
+              "index_kb": 2048.0
+            },
+            "hL_mean": {
+              "top1": 70.83,
+              "top5": 87.5,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.16,
+              "index_kb": 2048.0
+            },
+            "wmem_unscaled": {
+              "top1": 79.17,
+              "top5": 100.0,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.15,
+              "index_kb": 512.0
+            },
+            "wmem_scaled": {
+              "top1": 79.17,
+              "top5": 100.0,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.14,
+              "index_kb": 512.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 45.83,
+              "top5": 58.33,
+              "prefill_ms": 2322.6,
+              "query_ms": 44.15,
+              "index_kb": 512.0
+            }
+          }
+        }
+      },
+      "temporal_overwrite": {
+        "4k_r0": {
+          "n_clauses": 256,
+          "total_tokens": 3262,
+          "n_queries": 12,
+          "doc_prefill_ms": 449.2,
+          "neural_index_build_ms": 363.4,
+          "bm25_build_ms": 3.0,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 100.0,
+              "prefill_ms": 3.0,
+              "query_ms": 0.16,
+              "index_kb": 40.44
+            },
+            "h0_mean": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 449.2,
+              "query_ms": 42.99,
+              "index_kb": 512.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 449.2,
+              "query_ms": 42.99,
+              "index_kb": 512.0
+            },
+            "hL_mean": {
+              "top1": 0.0,
+              "top5": 16.67,
+              "prefill_ms": 449.2,
+              "query_ms": 42.97,
+              "index_kb": 512.0
+            },
+            "wmem_unscaled": {
+              "top1": 8.33,
+              "top5": 100.0,
+              "prefill_ms": 449.2,
+              "query_ms": 42.97,
+              "index_kb": 128.0
+            },
+            "wmem_scaled": {
+              "top1": 8.33,
+              "top5": 100.0,
+              "prefill_ms": 449.2,
+              "query_ms": 42.97,
+              "index_kb": 128.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 33.33,
+              "top5": 100.0,
+              "prefill_ms": 449.2,
+              "query_ms": 42.96,
+              "index_kb": 128.0
+            }
+          }
+        },
+        "4k_rec": {
+          "n_clauses": 256,
+          "total_tokens": 3262,
+          "n_queries": 12,
+          "doc_prefill_ms": 443.8,
+          "neural_index_build_ms": 355.4,
+          "bm25_build_ms": 2.3,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 2.3,
+              "query_ms": 0.2,
+              "index_kb": 40.44
+            },
+            "h0_mean": {
+              "top1": 58.33,
+              "top5": 100.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.44,
+              "index_kb": 512.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.43,
+              "index_kb": 512.0
+            },
+            "hL_mean": {
+              "top1": 0.0,
+              "top5": 50.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.41,
+              "index_kb": 512.0
+            },
+            "wmem_unscaled": {
+              "top1": 41.67,
+              "top5": 100.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.42,
+              "index_kb": 128.0
+            },
+            "wmem_scaled": {
+              "top1": 41.67,
+              "top5": 100.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.41,
+              "index_kb": 128.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 443.8,
+              "query_ms": 43.41,
+              "index_kb": 128.0
+            }
+          }
+        },
+        "8k_r0": {
+          "n_clauses": 512,
+          "total_tokens": 6407,
+          "n_queries": 12,
+          "doc_prefill_ms": 1127.3,
+          "neural_index_build_ms": 896.0,
+          "bm25_build_ms": 8.44,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 0.0,
+              "top5": 100.0,
+              "prefill_ms": 8.44,
+              "query_ms": 0.39,
+              "index_kb": 74.77
+            },
+            "h0_mean": {
+              "top1": 50.0,
+              "top5": 100.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.51,
+              "index_kb": 1024.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 0.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.51,
+              "index_kb": 1024.0
+            },
+            "hL_mean": {
+              "top1": 0.0,
+              "top5": 50.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.48,
+              "index_kb": 1024.0
+            },
+            "wmem_unscaled": {
+              "top1": 8.33,
+              "top5": 100.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.48,
+              "index_kb": 256.0
+            },
+            "wmem_scaled": {
+              "top1": 8.33,
+              "top5": 100.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.48,
+              "index_kb": 256.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 16.67,
+              "top5": 100.0,
+              "prefill_ms": 1127.3,
+              "query_ms": 57.49,
+              "index_kb": 256.0
+            }
+          }
+        },
+        "8k_rec": {
+          "n_clauses": 512,
+          "total_tokens": 6407,
+          "n_queries": 12,
+          "doc_prefill_ms": 1103.5,
+          "neural_index_build_ms": 719.6,
+          "bm25_build_ms": 6.9,
+          "arms": {
+            "bm25_lexical": {
+              "top1": 100.0,
+              "top5": 100.0,
+              "prefill_ms": 6.9,
+              "query_ms": 0.33,
+              "index_kb": 74.77
+            },
+            "h0_mean": {
+              "top1": 58.33,
+              "top5": 100.0,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.81,
+              "index_kb": 1024.0
+            },
+            "hmid_mean": {
+              "top1": 0.0,
+              "top5": 8.33,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.81,
+              "index_kb": 1024.0
+            },
+            "hL_mean": {
+              "top1": 8.33,
+              "top5": 75.0,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.82,
+              "index_kb": 1024.0
+            },
+            "wmem_unscaled": {
+              "top1": 58.33,
+              "top5": 100.0,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.8,
+              "index_kb": 256.0
+            },
+            "wmem_scaled": {
+              "top1": 58.33,
+              "top5": 100.0,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.78,
+              "index_kb": 256.0
+            },
+            "wmem_h0_hmid": {
+              "top1": 83.33,
+              "top5": 100.0,
+              "prefill_ms": 1103.5,
+              "query_ms": 42.79,
+              "index_kb": 256.0
+            }
+          }
+        }
+      }
+    }
+  }
+}

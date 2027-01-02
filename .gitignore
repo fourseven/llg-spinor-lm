@@ -4,3 +4,16 @@ __pycache__/
 dist/
 *.egg-info/
 .DS_Store
+
+# Model weights, checkpoints, and Xcode/Swift build caches
+*.safetensors
+tiny_tool_router/best_student_fp16/
+tiny_tool_router/mlx_model_4bit/
+gemma4_agent/gemma4_s2_lora/
+gemma4_agent/gemma4_tool_lora/
+gemma4_agent/*_mlx*/
+spinor_mobile_app/SpinorOptMem/Models/
+spinor_mobile_app/SpinorOptMem/.build/
+spinor_mobile_app/SpinorOptMem/build/
+spinor_huginn_export/output/
+

@@ -1,0 +1,5 @@
+{"label": "before", "utc": "2026-12-27T16:22:17.636909+00:00", "raw": "Current balance: 166.22 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n", "balance": 166.22, "hourly": 0.0}
+{"label": "allocated", "utc": "2026-12-27T16:22:24.250057+00:00", "raw": "Current balance: 166.22 compute units\nUsage rate: 1.32/hr\nActive assignments: 1\n", "balance": 166.22, "hourly": 1.32}
+{"label": "after_main", "utc": "2026-12-27T17:03:34.080111+00:00", "raw": "Current balance: 165.36 compute units\nUsage rate: 1.32/hr\nActive assignments: 1\n", "balance": 165.36, "hourly": 1.32}
+{"label": "after_bonus", "utc": "2026-12-27T17:11:55.478242+00:00", "raw": "Current balance: 165.14 compute units\nUsage rate: 1.32/hr\nActive assignments: 1\n", "balance": 165.14, "hourly": 1.32}
+{"label": "released", "utc": "2026-12-27T17:11:59.840190+00:00", "raw": "Current balance: 165.14 compute units\nUsage rate: 0.00/hr\nActive assignments: 0\n", "balance": 165.14, "hourly": 0.0}

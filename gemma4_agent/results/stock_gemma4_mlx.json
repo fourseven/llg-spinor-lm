@@ -1,0 +1,388 @@
+{
+  "model_dir": "stock_mlx_4bit",
+  "disk_size_mb": 3421.9,
+  "load_time_s": 2.23,
+  "peak_metal_mb": 4262.9,
+  "peak_rss_mb": 4577.6,
+  "live_audio_8": {
+    "n": 8,
+    "ast_acc": 37.5,
+    "name_acc": 87.5,
+    "median_ttft_ms": 528.0,
+    "median_total_ms": 935.3,
+    "items": [
+      {
+        "wav": "01_exa_search.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "category": "company",
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "max_entropy": 0.6914,
+        "ttft_ms": 1955.8,
+        "total_ms": 2345.4
+      },
+      {
+        "wav": "02_exa_paper.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "category": "research paper",
+              "query": "gemma 4 mobile quantization"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "Gemma 4 mobile quantization",
+              "category": "research paper"
+            }
+          }
+        ],
+        "max_entropy": 0.2617,
+        "ttft_ms": 650.6,
+        "total_ms": 1020.7
+      },
+      {
+        "wav": "03_reminder.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "list_name": "groceries list",
+              "title": "buy espresso beans"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "title": "Buy espresso beans",
+              "list_name": "Groceries"
+            }
+          }
+        ],
+        "max_entropy": 0.2305,
+        "ttft_ms": 528.4,
+        "total_ms": 911.8
+      },
+      {
+        "wav": "04_calendar.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "end_date": "2026-12-31",
+              "start_date": "2026-12-28"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "start_date": "2026-12-28",
+              "end_date": "2026-12-28"
+            }
+          }
+        ],
+        "max_entropy": 0.127,
+        "ttft_ms": 527.5,
+        "total_ms": 1141.9
+      },
+      {
+        "wav": "05_contact.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "max_entropy": 0.0164,
+        "ttft_ms": 503.7,
+        "total_ms": 719.8
+      },
+      {
+        "wav": "06_shortcut.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "name": "morning briefing"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "name": "Morning Briefing"
+            }
+          }
+        ],
+        "max_entropy": 0.0125,
+        "ttft_ms": 621.6,
+        "total_ms": 836.7
+      },
+      {
+        "wav": "07_parallel.wav",
+        "bucket": "medium",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hanna Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hannah Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "max_entropy": 0.4316,
+        "ttft_ms": 521.9,
+        "total_ms": 958.9
+      },
+      {
+        "wav": "08_abstain.wav",
+        "bucket": "abstain",
+        "ast_ok": false,
+        "name_ok": false,
+        "pred_calls": [
+          {
+            "name": "send_message",
+            "arguments": {
+              "body": "Hello from your child.",
+              "recipient": "mam"
+            }
+          }
+        ],
+        "gold_calls": [],
+        "max_entropy": 2.8438,
+        "ttft_ms": 497.5,
+        "total_ms": 837.0
+      }
+    ]
+  },
+  "exa_ios_40": {
+    "name": "stock_mlx_4bit_exa_ios40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 433.8,
+        "median_total_ms": 794.2
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 80.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 436.9,
+        "median_total_ms": 1198.7
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 60.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 478.2,
+        "median_total_ms": 1032.0
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 433.9,
+        "median_total_ms": 1089.8
+      }
+    },
+    "overall_ast_acc": 82.5,
+    "overall_name_acc": 95.0,
+    "median_ttft_ms": 435.9,
+    "median_total_ms": 984.0,
+    "decode_tok_s": 70.8,
+    "pred_tool_n": 29,
+    "pred_tool_ast_acc": 79.31,
+    "pred_tool_max_entropy_auroc": 0.6848,
+    "pred_tool_minp_auroc": 0.6377,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 79.31,
+      "esc_0pct_thresh": 1.2734,
+      "esc_10pct_kept_acc": 84.62,
+      "esc_10pct_thresh": 0.6953,
+      "esc_20pct_kept_acc": 86.96,
+      "esc_20pct_thresh": 0.6016,
+      "esc_30pct_kept_acc": 85.0,
+      "esc_30pct_thresh": 0.2852
+    }
+  },
+  "local_agent_40": {
+    "name": "stock_mlx_4bit_agent40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 251.6,
+        "median_total_ms": 510.4
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 251.9,
+        "median_total_ms": 713.0
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 70.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 282.9,
+        "median_total_ms": 677.2
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 252.0,
+        "median_total_ms": 1670.2
+      }
+    },
+    "overall_ast_acc": 85.0,
+    "overall_name_acc": 92.5,
+    "median_ttft_ms": 252.2,
+    "median_total_ms": 713.0,
+    "decode_tok_s": 70.8,
+    "pred_tool_n": 31,
+    "pred_tool_ast_acc": 80.65,
+    "pred_tool_max_entropy_auroc": 0.7767,
+    "pred_tool_minp_auroc": 0.8,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 80.65,
+      "esc_0pct_thresh": 1.5469,
+      "esc_10pct_kept_acc": 85.71,
+      "esc_10pct_thresh": 0.7109,
+      "esc_20pct_kept_acc": 92.0,
+      "esc_20pct_thresh": 0.3555,
+      "esc_30pct_kept_acc": 90.91,
+      "esc_30pct_thresh": 0.0454
+    }
+  },
+  "eval_400": {
+    "name": "stock_mlx_4bit_eval400",
+    "n": 400,
+    "buckets": {
+      "easy": {
+        "n": 100,
+        "ast_acc": 72.0,
+        "name_acc": 92.0,
+        "median_ttft_ms": 158.6,
+        "median_total_ms": 536.7
+      },
+      "medium": {
+        "n": 100,
+        "ast_acc": 61.0,
+        "name_acc": 92.0,
+        "median_ttft_ms": 192.7,
+        "median_total_ms": 841.2
+      },
+      "hard_multistep": {
+        "n": 100,
+        "ast_acc": 83.0,
+        "name_acc": 89.0,
+        "median_ttft_ms": 236.2,
+        "median_total_ms": 568.0
+      },
+      "abstain": {
+        "n": 100,
+        "ast_acc": 78.0,
+        "name_acc": 78.0,
+        "median_ttft_ms": 208.6,
+        "median_total_ms": 625.1
+      }
+    },
+    "overall_ast_acc": 73.5,
+    "overall_name_acc": 87.75,
+    "median_ttft_ms": 194.9,
+    "median_total_ms": 620.0,
+    "decode_tok_s": 72.7,
+    "pred_tool_n": 302,
+    "pred_tool_ast_acc": 72.19,
+    "pred_tool_max_entropy_auroc": 0.8293,
+    "pred_tool_minp_auroc": 0.6917,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 72.19,
+      "esc_0pct_thresh": 1.875,
+      "esc_10pct_kept_acc": 77.21,
+      "esc_10pct_thresh": 0.6602,
+      "esc_20pct_kept_acc": 80.99,
+      "esc_20pct_thresh": 0.1846,
+      "esc_30pct_kept_acc": 85.78,
+      "esc_30pct_thresh": 0.0317
+    }
+  }
+}

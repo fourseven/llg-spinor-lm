@@ -1,0 +1,327 @@
+{
+  "model_dir": "ft_s2_iphone12pro_mlx",
+  "disk_size_mb": 2235.8,
+  "load_time_s": 1.95,
+  "peak_metal_mb": 3119.5,
+  "peak_rss_mb": 3396.1,
+  "live_audio_8": {
+    "n": 8,
+    "ast_acc": 50.0,
+    "name_acc": 100.0,
+    "median_ttft_ms": 516.6,
+    "median_total_ms": 916.0,
+    "items": [
+      {
+        "wav": "01_exa_search.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "max_entropy": 0.6602,
+        "ttft_ms": 563.2,
+        "total_ms": 869.4
+      },
+      {
+        "wav": "02_exa_paper.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "category": "research paper",
+              "query": "Jemma 4 mobile quantization"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "Gemma 4 mobile quantization",
+              "category": "research paper"
+            }
+          }
+        ],
+        "max_entropy": 2.2031,
+        "ttft_ms": 548.9,
+        "total_ms": 962.7
+      },
+      {
+        "wav": "03_reminder.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "title": "Buy Espresso Beans"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "title": "Buy espresso beans",
+              "list_name": "Groceries"
+            }
+          }
+        ],
+        "max_entropy": 0.9766,
+        "ttft_ms": 524.7,
+        "total_ms": 799.2
+      },
+      {
+        "wav": "04_calendar.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "end_date": "2026-12-31",
+              "start_date": "2026-12-28"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "start_date": "2026-12-28",
+              "end_date": "2026-12-28"
+            }
+          }
+        ],
+        "max_entropy": 0.9453,
+        "ttft_ms": 518.8,
+        "total_ms": 1214.9
+      },
+      {
+        "wav": "05_contact.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "max_entropy": 2.2969,
+        "ttft_ms": 500.4,
+        "total_ms": 747.6
+      },
+      {
+        "wav": "06_shortcut.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "input_text": "",
+              "name": "Morning Briefing"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "name": "Morning Briefing"
+            }
+          }
+        ],
+        "max_entropy": 1.9062,
+        "ttft_ms": 494.4,
+        "total_ms": 861.3
+      },
+      {
+        "wav": "07_parallel.wav",
+        "bucket": "medium",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hannah Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hannah Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "max_entropy": 0.8359,
+        "ttft_ms": 514.5,
+        "total_ms": 992.6
+      },
+      {
+        "wav": "08_abstain.wav",
+        "bucket": "abstain",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [],
+        "gold_calls": [],
+        "max_entropy": 2.3594,
+        "ttft_ms": 493.5,
+        "total_ms": 1557.3
+      }
+    ]
+  },
+  "exa_ios_40": {
+    "name": "ft_s2_iphone12pro_mlx_exa_ios40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 443.8,
+        "median_total_ms": 858.0
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 80.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 454.5,
+        "median_total_ms": 1237.5
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 50.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 484.6,
+        "median_total_ms": 1133.7
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 440.1,
+        "median_total_ms": 685.7
+      }
+    },
+    "overall_ast_acc": 80.0,
+    "overall_name_acc": 97.5,
+    "median_ttft_ms": 449.1,
+    "median_total_ms": 954.3,
+    "decode_tok_s": 61.2,
+    "pred_tool_n": 29,
+    "pred_tool_ast_acc": 75.86,
+    "pred_tool_max_entropy_auroc": 0.9156,
+    "pred_tool_minp_auroc": 0.9253,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 75.86,
+      "esc_0pct_thresh": 4.0312,
+      "esc_10pct_kept_acc": 84.62,
+      "esc_10pct_thresh": 1.0234,
+      "esc_20pct_kept_acc": 91.3,
+      "esc_20pct_thresh": 0.7266,
+      "esc_30pct_kept_acc": 95.0,
+      "esc_30pct_thresh": 0.6133
+    }
+  },
+  "local_agent_40": {
+    "name": "ft_s2_iphone12pro_mlx_agent40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 80.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 258.5,
+        "median_total_ms": 586.2
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 263.6,
+        "median_total_ms": 853.6
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 60.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 301.4,
+        "median_total_ms": 853.8
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 273.9,
+        "median_total_ms": 584.2
+      }
+    },
+    "overall_ast_acc": 82.5,
+    "overall_name_acc": 100.0,
+    "median_ttft_ms": 273.1,
+    "median_total_ms": 783.7,
+    "decode_tok_s": 59.3,
+    "pred_tool_n": 30,
+    "pred_tool_ast_acc": 76.67,
+    "pred_tool_max_entropy_auroc": 0.8758,
+    "pred_tool_minp_auroc": 0.8758,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 76.67,
+      "esc_0pct_thresh": 2.1094,
+      "esc_10pct_kept_acc": 81.48,
+      "esc_10pct_thresh": 0.8945,
+      "esc_20pct_kept_acc": 87.5,
+      "esc_20pct_thresh": 0.6797,
+      "esc_30pct_kept_acc": 90.48,
+      "esc_30pct_thresh": 0.5234
+    }
+  },
+  "eval_400": null
+}

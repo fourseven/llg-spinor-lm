@@ -1,0 +1,42 @@
+{
+  "label": "arm0_base_qwen3_0.6b",
+  "n": 400,
+  "buckets": {
+    "easy": {
+      "n": 100,
+      "ast_acc": 71.0,
+      "name_acc": 93.0,
+      "json_ok": 94.0
+    },
+    "medium": {
+      "n": 100,
+      "ast_acc": 50.0,
+      "name_acc": 82.0,
+      "json_ok": 91.0
+    },
+    "hard_multistep": {
+      "n": 100,
+      "ast_acc": 76.0,
+      "name_acc": 81.0,
+      "json_ok": 82.0
+    },
+    "abstain": {
+      "n": 100,
+      "ast_acc": 46.0,
+      "name_acc": 46.0,
+      "json_ok": 100.0
+    }
+  },
+  "overall_ast_acc": 60.75,
+  "overall_name_acc": 75.5,
+  "avg_toks": 45.6,
+  "avg_ms": 2137.6,
+  "entropy_error_auroc": 0.7484,
+  "minp_error_auroc": 0.7594,
+  "selective_acc": {
+    "esc_0pct_kept_acc": 60.75,
+    "esc_10pct_kept_acc": 58.33,
+    "esc_20pct_kept_acc": 62.5,
+    "esc_30pct_kept_acc": 71.07
+  }
+}

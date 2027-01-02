@@ -1,0 +1,252 @@
+before Current balance: 165.14 compute units
+Usage rate: 0.00/hr
+Active assignments: 0
+
+[colab] Creating session 'spin11-87136'...
+[colab] Session READY.
+allocated Current balance: 165.14 compute units
+Usage rate: 1.32/hr
+Active assignments: 1
+
+[colab] Uploaded '/Users/mathew/Development/llg-spinor-lm/results/r11_ttt_vs_3tier/tmp0tooavc4/src.tgz' to '/content/src.tgz'
+{'gpu': 'Tesla T4', 'pytorch': '2.14.1+cu130', 'cuda': '13.0'}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Generating test split:   0%|          | 0/4358 [00:00<?, ? examples/s]
+Generating test split: 100%|██████████| 4358/4358 [00:00<00:00, 117200.95 examples/s]
+
+Generating train split:   0%|          | 0/1801350 [00:00<?, ? examples/s]
+Generating train split:   3%|▎         | 59000/1801350 [00:00<00:02, 581962.73 examples/s]
+Generating train split:   7%|▋         | 128000/1801350 [00:00<00:02, 638935.77 examples/s]
+Generating train split:  11%|█         | 199000/1801350 [00:00<00:02, 664553.13 examples/s]
+Generating train split:  16%|█▌        | 284000/1801350 [00:00<00:02, 734186.79 examples/s]
+Generating train split:  20%|██        | 365000/1801350 [00:00<00:01, 754310.18 examples/s]
+Generating train split:  25%|██▍       | 445000/1801350 [00:00<00:02, 628535.30 examples/s]
+Generating train split:  29%|██▉       | 519000/1801350 [00:00<00:01, 657839.07 examples/s]
+Generating train split:  34%|███▍      | 613000/1801350 [00:00<00:01, 621825.69 examples/s]
+Generating train split:  38%|███▊      | 680000/1801350 [00:01<00:01, 631168.94 examples/s]
+Generating train split:  42%|████▏     | 750000/1801350 [00:01<00:01, 644475.44 examples/s]
+Generating train split:  47%|████▋     | 846000/1801350 [00:01<00:01, 631641.60 examples/s]
+Generating train split:  52%|█████▏    | 942675/1801350 [00:01<00:01, 630997.26 examples/s]
+Generating train split:  56%|█████▌    | 1009675/1801350 [00:01<00:01, 634084.68 examples/s]
+Generating train split:  60%|█████▉    | 1077675/1801350 [00:01<00:01, 644601.89 examples/s]
+Generating train split:  65%|██████▌   | 1176675/1801350 [00:01<00:00, 647169.30 examples/s]
+Generating train split:  70%|██████▉   | 1254675/1801350 [00:01<00:00, 676704.08 examples/s]
+Generating train split:  74%|███████▎  | 1326675/1801350 [00:02<00:00, 666975.87 examples/s]
+Generating train split:  78%|███████▊  | 1405675/1801350 [00:02<00:00, 699058.45 examples/s]
+Generating train split:  83%|████████▎ | 1489675/1801350 [00:06<00:05, 56683.36 examples/s] 
+Generating train split: 100%|██████████| 1801350/1801350 [00:06<00:00, 146307.36 examples/s]
+Generating train split: 100%|██████████| 1801350/1801350 [00:06<00:00, 269053.84 examples/s]
+
+Generating validation split:   0%|          | 0/3760 [00:00<?, ? examples/s]
+Generating validation split: 100%|██████████| 3760/3760 [00:00<00:00, 395679.13 examples/s]
+Verified archived token, evaluation and training digests
+llama_ttt_mlp 42 0 53964.8568200873 3.8
+llama_ttt_mlp 42 100 31.57
+llama_ttt_mlp 42 200 59.38
+llama_ttt_mlp 42 300 87.52
+llama_ttt_mlp 42 400 115.58
+llama_ttt_mlp 42 500 205.0738721053424 145.66
+llama_ttt_mlp 42 600 174.31
+llama_ttt_mlp 42 700 202.93
+llama_ttt_mlp 42 800 231.58
+llama_ttt_mlp 42 900 260.37
+llama_ttt_mlp 42 1000 137.23575507805342 291.37
+llama_ttt_mlp 42 1100 320.28
+llama_ttt_mlp 42 1200 349.2
+llama_ttt_mlp 42 1300 378.31
+llama_ttt_mlp 42 1400 407.35
+llama_ttt_mlp 42 1500 120.10880058894436 438.37
+llama_ttt_mlp 42 1500 438.374995085 {'256': 125.05902225659341, '512': 120.838194349479, '1024': 121.48011180350517, '2048': 122.23619764343455}
+llama_ttt_linear 42 0 54606.023441937374 1.7
+llama_ttt_linear 42 100 27.97
+llama_ttt_linear 42 200 54.34
+llama_ttt_linear 42 300 80.79
+llama_ttt_linear 42 400 107.2
+llama_ttt_linear 42 500 204.67156635088256 135.37
+llama_ttt_linear 42 600 161.86
+llama_ttt_linear 42 700 188.37
+llama_ttt_linear 42 800 214.99
+llama_ttt_linear 42 900 241.61
+llama_ttt_linear 42 1000 137.13565994854494 269.87
+llama_ttt_linear 42 1100 296.52
+llama_ttt_linear 42 1200 323.38
+llama_ttt_linear 42 1300 350.02
+llama_ttt_linear 42 1400 376.57
+llama_ttt_linear 42 1500 120.36074202461796 405.23
+llama_ttt_linear 42 1500 405.23238977099993 {'256': 124.97847983371405, '512': 120.93204536912133, '1024': 121.98044461612983, '2048': 122.56529888570073}
+llama_decay 42 0 54029.197962638325 1.64
+llama_decay 42 100 25.51
+llama_decay 42 200 49.28
+llama_decay 42 300 72.95
+llama_decay 42 400 96.66
+llama_decay 42 500 204.82009638441906 122.12
+llama_decay 42 600 145.81
+llama_decay 42 700 169.41
+llama_decay 42 800 193.07
+llama_decay 42 900 216.75
+llama_decay 42 1000 136.45121541311875 242.11
+llama_decay 42 1100 265.81
+llama_decay 42 1200 289.47
+llama_decay 42 1300 313.12
+llama_decay 42 1400 336.78
+llama_decay 42 1500 119.918023464814 362.16
+llama_decay 42 1500 362.159346725 {'256': 125.24825078467848, '512': 120.94207118671876, '1024': 120.9144105683685, '2048': 120.91430750744743}
+llama_3tier 42 0 52833.456342638965 1.94
+llama_3tier 42 100 26.93
+llama_3tier 42 200 51.67
+llama_3tier 42 300 76.19
+llama_3tier 42 400 100.85
+llama_3tier 42 500 191.19667264844284 127.31
+llama_3tier 42 600 151.87
+llama_3tier 42 700 176.42
+llama_3tier 42 800 201.01
+llama_3tier 42 900 225.63
+llama_3tier 42 1000 128.20152431681987 252.12
+llama_3tier 42 1100 276.7
+llama_3tier 42 1200 301.33
+llama_3tier 42 1300 325.9
+llama_3tier 42 1400 350.45
+llama_3tier 42 1500 112.95696845729282 376.83
+llama_3tier 42 1500 376.83217361900006 {'256': 118.23168153035374, '512': 110.68283910650574, '1024': 110.66115619706964, '2048': 110.66143982194605}
+time budget 3578.6714063329227 reserve 2120.665641898 retrain controls True
+llama_decay 42 0 54029.197962638325 1.65
+llama_decay 42 100 25.64
+llama_decay 42 200 49.42
+llama_decay 42 300 72.95
+llama_decay 42 400 96.61
+llama_decay 42 500 204.26375765140594 122.0
+llama_decay 42 600 145.63
+llama_decay 42 700 169.19
+llama_decay 42 800 192.84
+llama_decay 42 900 216.52
+llama_decay 42 1000 134.18353110940964 241.86
+llama_decay 42 1100 265.46
+llama_decay 42 1200 289.04
+llama_decay 42 1300 312.62
+llama_decay 42 1400 336.23
+llama_decay 42 1500 112.2214977685047 361.47
+llama_decay 42 1600 385.09
+llama_decay 42 1700 408.67
+llama_decay 42 1800 432.28
+llama_decay 42 1826 438.40772418999995 {'256': 112.2522586526892, '512': 108.06121233946406, '1024': 108.03027541028781, '2048': 108.03006259803774}
+llama_3tier 42 0 52833.456342638965 1.82
+llama_3tier 42 100 26.54
+llama_3tier 42 200 51.22
+llama_3tier 42 300 75.89
+llama_3tier 42 400 100.54
+llama_3tier 42 500 190.81552618904783 127.04
+llama_3tier 42 600 151.68
+llama_3tier 42 700 176.26
+llama_3tier 42 800 200.84
+llama_3tier 42 900 225.46
+llama_3tier 42 1000 126.10624938223278 251.94
+llama_3tier 42 1100 276.57
+llama_3tier 42 1200 301.21
+llama_3tier 42 1300 325.82
+llama_3tier 42 1400 350.43
+llama_3tier 42 1500 106.98301698726905 376.9
+llama_3tier 42 1600 401.47
+llama_3tier 42 1700 426.07
+llama_3tier 42 1751 438.6014067359997 {'256': 108.29042991500383, '512': 101.10499049440527, '1024': 101.0758652332305, '2048': 101.07552785669517}
+llama_ttt_linear 42 1600 431.88
+llama_ttt_linear 42 1625 438.55501603799985 {'256': 123.28016427647353, '512': 119.37482364902269, '1024': 120.48991637983065, '2048': 121.1001135726945}
+llama_decay synthetic 250 7.9785777649999545
+llama_decay synthetic 500 15.797429488000034
+llama_decay synthetic 750 23.77615730599973
+llama_decay synthetic 1000 31.758889519999684
+llama_decay synthetic 1250 39.632926096999654
+llama_decay synthetic 1500 47.60426930899985
+llama_decay synthetic 1750 55.489298314999814
+llama_decay 256 6 24
+llama_decay 512 12 16
+llama_decay 1024 5 10
+llama_decay 2048 9 13
+llama_3tier synthetic 250 9.445697103999919
+llama_3tier synthetic 500 18.793839687999935
+llama_3tier synthetic 750 27.9878803659999
+llama_3tier synthetic 1000 37.28334873299991
+llama_3tier synthetic 1250 46.57387000299968
+llama_3tier synthetic 1500 55.934968689000016
+llama_3tier 256 256 256
+llama_3tier 512 4 256
+llama_3tier 1024 12 256
+llama_3tier 2048 12 182
+llama_ttt_linear synthetic 250 18.22072113100012
+llama_ttt_linear synthetic 500 36.014943420000236
+llama_ttt_linear synthetic 750 53.655084950999935
+llama_ttt_linear 256 8 16
+llama_ttt_linear 512 13 15
+llama_ttt_linear 1024 8 16
+llama_ttt_linear 2048 6 8
+llama_ttt_mlp synthetic 250 24.993003457000214
+llama_ttt_mlp synthetic 500 50.09830326400015
+llama_ttt_mlp 256 6 27
+llama_ttt_mlp 512 7 8
+llama_ttt_mlp 1024 5 9
+llama_ttt_mlp 2048 9 8
+llama_ttt_mlp 43 0 54162.88823853816 1.99
+llama_ttt_mlp 43 100 31.66
+llama_ttt_mlp 43 200 60.9
+llama_ttt_mlp 43 300 90.25
+llama_ttt_mlp 43 400 119.65
+llama_ttt_mlp 43 500 206.65697442683359 150.97
+llama_ttt_mlp 43 600 180.37
+llama_ttt_mlp 43 700 209.84
+llama_ttt_mlp 43 800 239.91
+llama_ttt_mlp 43 900 269.87
+llama_ttt_mlp 43 1000 137.7527432361027 301.3
+llama_ttt_mlp 43 1100 331.04
+llama_ttt_mlp 43 1200 360.59
+llama_ttt_mlp 43 1300 390.2
+llama_ttt_mlp 43 1400 419.94
+llama_ttt_mlp 43 1500 121.06272546593671 451.54
+llama_ttt_mlp 43 1500 451.538655844 {'256': 126.55093120582602, '512': 122.43453263354198, '1024': 122.80431428475761, '2048': 123.18425197219038}
+llama_3tier 43 0 51277.50416015005 1.81
+llama_3tier 43 100 26.57
+llama_3tier 43 200 51.39
+llama_3tier 43 300 76.01
+llama_3tier 43 400 100.62
+llama_3tier 43 500 190.85820885217265 127.08
+llama_3tier 43 600 151.72
+llama_3tier 43 700 176.41
+llama_3tier 43 800 201.05
+llama_3tier 43 900 225.65
+llama_3tier 43 1000 128.02519034219566 252.06
+llama_3tier 43 1100 276.64
+llama_3tier 43 1200 301.25
+llama_3tier 43 1300 325.91
+llama_3tier 43 1400 350.61
+llama_3tier 43 1500 113.12110031382079 377.14
+llama_3tier 43 1500 377.14197098800014 {'256': 118.23924442917163, '512': 110.63314489650541, '1024': 110.63942807565356, '2048': 110.63888138269046}
+llama_decay 43 0 54544.66251642766 1.65
+llama_decay 43 100 25.42
+llama_decay 43 200 49.11
+llama_decay 43 300 72.83
+llama_decay 43 400 96.53
+llama_decay 43 500 204.53799750763605 121.92
+llama_decay 43 600 145.64
+llama_decay 43 700 169.33
+llama_decay 43 800 193.01
+llama_decay 43 900 216.65
+llama_decay 43 1000 136.59945215549706 241.96
+llama_decay 43 1100 265.58
+llama_decay 43 1200 289.15
+llama_decay 43 1300 312.78
+llama_decay 43 1400 336.4
+llama_decay 43 1500 120.15401128946509 361.65
+llama_decay 43 1500 361.64652291500033 {'256': 124.91085627557177, '512': 120.75375777833312, '1024': 120.7770636836383, '2048': 120.7772109007009}
+DONE 4112.40536392
+[colab] Downloaded '/content/main.json' to '/Users/mathew/Development/llg-spinor-lm/results/r11_ttt_vs_3tier/tmp0tooavc4/main.json'
+after_main Current balance: 163.73 compute units
+Usage rate: 1.32/hr
+Active assignments: 1
+
+[colab] Stopping session 'spin11-87136'...
+[colab] Session terminated.
+released Current balance: 163.73 compute units
+Usage rate: 0.00/hr
+Active assignments: 0
+
+[colab] Error: No active sessions found. Create one with 'colab new'.
+ 

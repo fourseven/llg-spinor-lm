@@ -1,0 +1,246 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "exa_search",
+      "description": "Semantic web search via Exa MCP server. Returns ranked titles, URLs, and highlights.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query"
+          },
+          "num_results": {
+            "type": "integer",
+            "description": "Number of results (1-10)"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "research paper",
+              "news",
+              "github",
+              "company",
+              "tweet"
+            ]
+          },
+          "include_domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "exa_get_contents",
+      "description": "Fetch compact text highlights for one or more URLs via Exa MCP.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "max_characters": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "urls"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_list_events",
+      "description": "List events from iOS Calendar between start_date and end_date (YYYY-MM-DD).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "start_date": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_date",
+          "end_date"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "calendar_create_event",
+      "description": "Create an event in iOS Calendar.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "start_iso": {
+            "type": "string",
+            "description": "ISO-8601 start datetime"
+          },
+          "end_iso": {
+            "type": "string",
+            "description": "ISO-8601 end datetime"
+          },
+          "location": {
+            "type": "string"
+          },
+          "attendee_email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "start_iso",
+          "end_iso"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reminders_add",
+      "description": "Add a task to iOS Reminders.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "due_iso": {
+            "type": "string"
+          },
+          "list_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "notes_search",
+      "description": "Search local iOS notes by keyword.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "notes_create",
+      "description": "Create a new note in iOS Notes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "contacts_lookup",
+      "description": "Look up a person's phone number and email in iOS Contacts.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_shortcut",
+      "description": "Trigger an iOS Shortcut by name with optional text input.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "input_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "send_message",
+      "description": "Send a text message to a recipient phone number or email. Requires both recipient and body.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recipient": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recipient",
+          "body"
+        ]
+      }
+    }
+  }
+]

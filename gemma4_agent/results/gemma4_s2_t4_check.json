@@ -1,0 +1,97 @@
+{
+  "train_s": 5767.6,
+  "final_gate_alpha": -0.01915,
+  "exa_ios_40_full": {
+    "label": "gemma4_s2_exa40_full",
+    "halt_eps": null,
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 6.0
+      },
+      "medium": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 6.0
+      },
+      "hard_multistep": {
+        "ast_acc": 70.0,
+        "name_acc": 100.0,
+        "avg_steps": 6.0
+      },
+      "abstain": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 6.0
+      }
+    },
+    "overall_ast_acc": 92.5,
+    "overall_name_acc": 100.0,
+    "avg_steps": 6.0,
+    "eval_s": 304.7
+  },
+  "exa_ios_40_eps0.08": {
+    "label": "gemma4_s2_exa40_eps0.08",
+    "halt_eps": 0.08,
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 3.67
+      },
+      "medium": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 3.57
+      },
+      "hard_multistep": {
+        "ast_acc": 70.0,
+        "name_acc": 100.0,
+        "avg_steps": 3.8
+      },
+      "abstain": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 5.46
+      }
+    },
+    "overall_ast_acc": 92.5,
+    "overall_name_acc": 100.0,
+    "avg_steps": 4.12,
+    "eval_s": 296.5
+  },
+  "exa_ios_40_eps0.04": {
+    "label": "gemma4_s2_exa40_eps0.04",
+    "halt_eps": 0.04,
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 5.07
+      },
+      "medium": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 4.97
+      },
+      "hard_multistep": {
+        "ast_acc": 70.0,
+        "name_acc": 100.0,
+        "avg_steps": 5.13
+      },
+      "abstain": {
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "avg_steps": 5.99
+      }
+    },
+    "overall_ast_acc": 92.5,
+    "overall_name_acc": 100.0,
+    "avg_steps": 5.29,
+    "eval_s": 294.1
+  }
+}

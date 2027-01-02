@@ -1,0 +1,328 @@
+{
+  "model_dir": "ft_iphone12pro_mlx",
+  "disk_size_mb": 2231.8,
+  "load_time_s": 1.93,
+  "peak_metal_mb": 3115.6,
+  "peak_rss_mb": 3392.7,
+  "live_audio_8": {
+    "n": 8,
+    "ast_acc": 62.5,
+    "name_acc": 100.0,
+    "median_ttft_ms": 511.4,
+    "median_total_ms": 887.1,
+    "items": [
+      {
+        "wav": "01_exa_search.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "best flat white cafes in Wellington"
+            }
+          }
+        ],
+        "max_entropy": 0.6992,
+        "ttft_ms": 615.1,
+        "total_ms": 889.3
+      },
+      {
+        "wav": "02_exa_paper.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "category": "research paper",
+              "query": "neural network quantization"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "exa_search",
+            "arguments": {
+              "query": "Gemma 4 mobile quantization",
+              "category": "research paper"
+            }
+          }
+        ],
+        "max_entropy": 3.7656,
+        "ttft_ms": 542.5,
+        "total_ms": 870.6
+      },
+      {
+        "wav": "03_reminder.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "list_name": "Groceries",
+              "title": "Buy Espresso Beans"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "reminders_add",
+            "arguments": {
+              "title": "Buy espresso beans",
+              "list_name": "Groceries"
+            }
+          }
+        ],
+        "max_entropy": 1.0547,
+        "ttft_ms": 514.2,
+        "total_ms": 884.9
+      },
+      {
+        "wav": "04_calendar.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "end_date": "2026-12-31",
+              "start_date": "2026-12-01"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "calendar_list_events",
+            "arguments": {
+              "start_date": "2026-12-28",
+              "end_date": "2026-12-28"
+            }
+          }
+        ],
+        "max_entropy": 1.3047,
+        "ttft_ms": 513.9,
+        "total_ms": 1134.6
+      },
+      {
+        "wav": "05_contact.wav",
+        "bucket": "easy",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Maya Chen"
+            }
+          }
+        ],
+        "max_entropy": 1.4844,
+        "ttft_ms": 489.1,
+        "total_ms": 707.5
+      },
+      {
+        "wav": "06_shortcut.wav",
+        "bucket": "easy",
+        "ast_ok": false,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "input_text": "",
+              "name": "Morning Briefing"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "run_shortcut",
+            "arguments": {
+              "name": "Morning Briefing"
+            }
+          }
+        ],
+        "max_entropy": 2.0938,
+        "ttft_ms": 486.1,
+        "total_ms": 813.9
+      },
+      {
+        "wav": "07_parallel.wav",
+        "bucket": "medium",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hannah Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "gold_calls": [
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Hannah Brooks"
+            }
+          },
+          {
+            "name": "contacts_lookup",
+            "arguments": {
+              "name": "Noah Kim"
+            }
+          }
+        ],
+        "max_entropy": 0.6836,
+        "ttft_ms": 509.0,
+        "total_ms": 934.2
+      },
+      {
+        "wav": "08_abstain.wav",
+        "bucket": "abstain",
+        "ast_ok": true,
+        "name_ok": true,
+        "pred_calls": [],
+        "gold_calls": [],
+        "max_entropy": 1.7188,
+        "ttft_ms": 486.3,
+        "total_ms": 953.2
+      }
+    ]
+  },
+  "exa_ios_40": {
+    "name": "ft_iphone12pro_mlx_exa_ios40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 80.0,
+        "name_acc": 90.0,
+        "median_ttft_ms": 434.1,
+        "median_total_ms": 804.5
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 437.0,
+        "median_total_ms": 1122.0
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 40.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 471.1,
+        "median_total_ms": 1038.2
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 433.8,
+        "median_total_ms": 639.1
+      }
+    },
+    "overall_ast_acc": 77.5,
+    "overall_name_acc": 97.5,
+    "median_ttft_ms": 436.0,
+    "median_total_ms": 915.1,
+    "decode_tok_s": 70.3,
+    "pred_tool_n": 29,
+    "pred_tool_ast_acc": 72.41,
+    "pred_tool_max_entropy_auroc": 0.9167,
+    "pred_tool_minp_auroc": 0.9018,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 72.41,
+      "esc_0pct_thresh": 3.6094,
+      "esc_10pct_kept_acc": 80.77,
+      "esc_10pct_thresh": 1.875,
+      "esc_20pct_kept_acc": 86.96,
+      "esc_20pct_thresh": 0.9453,
+      "esc_30pct_kept_acc": 90.0,
+      "esc_30pct_thresh": 0.6289
+    }
+  },
+  "local_agent_40": {
+    "name": "ft_iphone12pro_mlx_agent40",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 80.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 251.4,
+        "median_total_ms": 546.3
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 252.1,
+        "median_total_ms": 755.2
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 70.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 284.9,
+        "median_total_ms": 729.3
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "median_ttft_ms": 252.1,
+        "median_total_ms": 714.9
+      }
+    },
+    "overall_ast_acc": 85.0,
+    "overall_name_acc": 100.0,
+    "median_ttft_ms": 252.3,
+    "median_total_ms": 683.6,
+    "decode_tok_s": 70.0,
+    "pred_tool_n": 30,
+    "pred_tool_ast_acc": 80.0,
+    "pred_tool_max_entropy_auroc": 0.8264,
+    "pred_tool_minp_auroc": 0.8472,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 80.0,
+      "esc_0pct_thresh": 1.4609,
+      "esc_10pct_kept_acc": 85.19,
+      "esc_10pct_thresh": 1.2031,
+      "esc_20pct_kept_acc": 83.33,
+      "esc_20pct_thresh": 0.6797,
+      "esc_30pct_kept_acc": 90.48,
+      "esc_30pct_thresh": 0.5234
+    }
+  },
+  "eval_400": null
+}

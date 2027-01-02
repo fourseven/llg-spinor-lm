@@ -1,0 +1,46 @@
+{
+  "train_s": 5561.6,
+  "exa_ios_40_t4_bs1": {
+    "label": "ft_gemma4_exa_ios40_bs1",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "json_ok": 100.0
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "json_ok": 100.0
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 70.0,
+        "name_acc": 100.0,
+        "json_ok": 100.0
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 100.0,
+        "name_acc": 100.0,
+        "json_ok": 100.0
+      }
+    },
+    "overall_ast_acc": 92.5,
+    "overall_name_acc": 100.0,
+    "avg_toks": 35.5,
+    "pred_tool_n": 30,
+    "pred_tool_ast_acc": 90.0,
+    "pred_tool_max_entropy_auroc": 0.9259,
+    "pred_tool_minp_auroc": 0.8765,
+    "pred_tool_selective_acc": {
+      "esc_0pct_kept_acc": 90.0,
+      "esc_10pct_kept_acc": 92.59,
+      "esc_20pct_kept_acc": 100.0,
+      "esc_30pct_kept_acc": 100.0
+    }
+  }
+}

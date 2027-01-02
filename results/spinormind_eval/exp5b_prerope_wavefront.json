@@ -1,0 +1,211 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "modes": [
+    "full_kv",
+    "flat_nyquist_k8",
+    "prerope_full_k8",
+    "prerope_wavefront_k12",
+    "prerope_wavefront_adapt"
+  ],
+  "zero_hint": {
+    "8192": {
+      "full_kv": {
+        "hits": 6,
+        "total": 6,
+        "pct": 100.0,
+        "avg_kv": 8203.5,
+        "ms_tok": 74.1
+      },
+      "flat_nyquist_k8": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 504.0,
+        "ms_tok": 126.0
+      },
+      "prerope_full_k8": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 504.0,
+        "ms_tok": 111.8
+      },
+      "prerope_wavefront_k12": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 632.0,
+        "ms_tok": 129.0
+      },
+      "prerope_wavefront_adapt": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 757.7,
+        "ms_tok": 149.0
+      }
+    },
+    "16384": {
+      "full_kv": {
+        "hits": 5,
+        "total": 6,
+        "pct": 83.3,
+        "avg_kv": 16395.5,
+        "ms_tok": 125.7
+      },
+      "flat_nyquist_k8": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 505.0,
+        "ms_tok": 121.0
+      },
+      "prerope_full_k8": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 505.0,
+        "ms_tok": 115.5
+      },
+      "prerope_wavefront_k12": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 633.0,
+        "ms_tok": 143.7
+      },
+      "prerope_wavefront_adapt": {
+        "hits": 0,
+        "total": 6,
+        "pct": 0.0,
+        "avg_kv": 760.1,
+        "ms_tok": 145.4
+      }
+    }
+  },
+  "niah": {
+    "4096": {
+      "full_kv": {
+        "hits": 5,
+        "total": 5,
+        "pct": 100.0,
+        "avg_kv": 4100.5
+      },
+      "flat_nyquist_k8": {
+        "hits": 1,
+        "total": 5,
+        "pct": 20.0,
+        "avg_kv": 505.0
+      },
+      "prerope_full_k8": {
+        "hits": 1,
+        "total": 5,
+        "pct": 20.0,
+        "avg_kv": 505.0
+      },
+      "prerope_wavefront_k12": {
+        "hits": 1,
+        "total": 5,
+        "pct": 20.0,
+        "avg_kv": 633.0
+      },
+      "prerope_wavefront_adapt": {
+        "hits": 1,
+        "total": 5,
+        "pct": 20.0,
+        "avg_kv": 759.9
+      }
+    },
+    "8192": {
+      "full_kv": {
+        "hits": 5,
+        "total": 5,
+        "pct": 100.0,
+        "avg_kv": 8196.5
+      },
+      "flat_nyquist_k8": {
+        "hits": 1,
+        "total": 5,
+        "pct": 20.0,
+        "avg_kv": 506.0
+      },
+      "prerope_full_k8": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 506.0
+      },
+      "prerope_wavefront_k12": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 634.0
+      },
+      "prerope_wavefront_adapt": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 757.7
+      }
+    },
+    "16384": {
+      "full_kv": {
+        "hits": 5,
+        "total": 5,
+        "pct": 100.0,
+        "avg_kv": 16388.5
+      },
+      "flat_nyquist_k8": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 507.0
+      },
+      "prerope_full_k8": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 507.0
+      },
+      "prerope_wavefront_k12": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 635.0
+      },
+      "prerope_wavefront_adapt": {
+        "hits": 0,
+        "total": 5,
+        "pct": 0.0,
+        "avg_kv": 759.0
+      }
+    }
+  },
+  "ppl_4096": {
+    "full_kv": {
+      "ppl": 1.43,
+      "ms_tok": 50.9,
+      "avg_kv": 4031.5
+    },
+    "flat_nyquist_k8": {
+      "ppl": 1.666,
+      "ms_tok": 116.0,
+      "avg_kv": 505.5
+    },
+    "prerope_full_k8": {
+      "ppl": 1.647,
+      "ms_tok": 112.1,
+      "avg_kv": 505.5
+    },
+    "prerope_wavefront_k12": {
+      "ppl": 1.676,
+      "ms_tok": 127.7,
+      "avg_kv": 633.5
+    },
+    "prerope_wavefront_adapt": {
+      "ppl": 1.654,
+      "ms_tok": 128.9,
+      "avg_kv": 761.5
+    }
+  }
+}

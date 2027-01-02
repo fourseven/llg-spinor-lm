@@ -1,0 +1,407 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		6321BB30F3D81DF097E243D2 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4332566DF43B1528730FC40 /* KeychainStore.swift */; };
+		26362403BCB54E0BFF36BA08 /* OptMemStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06B7396AB8DC44ECDC092975 /* OptMemStore.swift */; };
+		844472F3909271EEB863C933 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9B17DA93DC0BD60D4A71A6E /* SessionStore.swift */; };
+		976D1B136FBFCA2B6DD3E0F3 /* MCPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6488BCE35E08C7FDB7B25B89 /* MCPClient.swift */; };
+		012C565536AE9DFB24E53CED /* ToolPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB865640724F05F49AD28BAE /* ToolPolicy.swift */; };
+		C123D67964F56448459F13F9 /* ToolRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62AD55D83F0756AF8A8A9025 /* ToolRegistry.swift */; };
+		A0553B544210B914D75A53C8 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8002DFF91BE328551A68C58E /* AudioRecorder.swift */; };
+		C23974DFAFA5E3263F5B37C6 /* SpeechRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D808B2E96304944B3D400DE /* SpeechRecognizer.swift */; };
+		54785C0254EDDBEED4D5F6DE /* SpinorQwen3HuginnModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84B65C9A517A25FA00AD309D /* SpinorQwen3HuginnModel.swift */; };
+		8203A9CA82C1BE33076AD08F /* OnDeviceMLXEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95470DAD37BD0ECAF1FA5D06 /* OnDeviceMLXEngine.swift */; };
+		646315D14DE8A00285E8E19C /* AgentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BC7F3A635C18368CA972963 /* AgentEngine.swift */; };
+		113A4A19017FFD612A4E64FD /* SpinorLoopGraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29AD521BD9698D0C08B8273 /* SpinorLoopGraft.swift */; };
+		EE4E63481D780738AEDB709B /* SpinorOptMemApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D73633B4CC3DA0023E8C152 /* SpinorOptMemApp.swift */; };
+		9E19962E7849A5FCD58A3A64 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D29280D6062A57A86BC1F65 /* ContentView.swift */; };
+		1BE94FD829E7D56B2000DC45 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DFCE98B257ABB4378C6346 /* ChatView.swift */; };
+		C8CEE18E1D3C074BD299CAA7 /* OptMemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC40820DAEBD9B44039E3B40 /* OptMemView.swift */; };
+		39435E26345BF10E8E5702DD /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 629CC87F7F9342B9A825BE02 /* SettingsView.swift */; };
+		5B34705A8C893A18EA6C144F /* MLX in Frameworks */ = {isa = PBXBuildFile; productRef = ADA9156711E7284C3C07BAB6 /* MLX */; };
+		6078DD1862F5E11FE9E830DC /* MLXNN in Frameworks */ = {isa = PBXBuildFile; productRef = 9EF34EFC3EF8C355AAEF937D /* MLXNN */; };
+		1A0B0E1C1093601B2A8918A5 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = 04A8095F6B5B251277241637 /* MLXLLM */; };
+		A4B69933C13C00A5344CF3B4 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = 19A4D864A134F3D62856A827 /* MLXLMCommon */; };
+		9549DC9BB9711D1A4C9765F9 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = B4E5F51CA16E0C9D113F0926 /* Tokenizers */; };
+		0DC160F9AAB4E31CDD802FCE /* qwen3-0.6b-tool-4bit in Resources */ = {isa = PBXBuildFile; fileRef = 14F5A24077386B5755FC140D /* qwen3-0.6b-tool-4bit */; };
+		E8845993BBAE76EA01DB9E9C /* LocalSecrets.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8079B3D46AF988B519D3340E /* LocalSecrets.plist */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B4332566DF43B1528730FC40 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		06B7396AB8DC44ECDC092975 /* OptMemStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptMemStore.swift; sourceTree = "<group>"; };
+		B9B17DA93DC0BD60D4A71A6E /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
+		6488BCE35E08C7FDB7B25B89 /* MCPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPClient.swift; sourceTree = "<group>"; };
+		EB865640724F05F49AD28BAE /* ToolPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolPolicy.swift; sourceTree = "<group>"; };
+		62AD55D83F0756AF8A8A9025 /* ToolRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolRegistry.swift; sourceTree = "<group>"; };
+		8002DFF91BE328551A68C58E /* AudioRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioRecorder.swift; sourceTree = "<group>"; };
+		0D808B2E96304944B3D400DE /* SpeechRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechRecognizer.swift; sourceTree = "<group>"; };
+		84B65C9A517A25FA00AD309D /* SpinorQwen3HuginnModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinorQwen3HuginnModel.swift; sourceTree = "<group>"; };
+		95470DAD37BD0ECAF1FA5D06 /* OnDeviceMLXEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnDeviceMLXEngine.swift; sourceTree = "<group>"; };
+		4BC7F3A635C18368CA972963 /* AgentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEngine.swift; sourceTree = "<group>"; };
+		A29AD521BD9698D0C08B8273 /* SpinorLoopGraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinorLoopGraft.swift; sourceTree = "<group>"; };
+		8D73633B4CC3DA0023E8C152 /* SpinorOptMemApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinorOptMemApp.swift; sourceTree = "<group>"; };
+		5D29280D6062A57A86BC1F65 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		95DFCE98B257ABB4378C6346 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		DC40820DAEBD9B44039E3B40 /* OptMemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptMemView.swift; sourceTree = "<group>"; };
+		629CC87F7F9342B9A825BE02 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		9EDACE0278F603FEF8F56ADC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8079B3D46AF988B519D3340E /* LocalSecrets.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = LocalSecrets.plist; sourceTree = "<group>"; };
+		14F5A24077386B5755FC140D /* qwen3-0.6b-tool-4bit */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "qwen3-0.6b-tool-4bit"; sourceTree = "<group>"; };
+		0CC27FDFB5F22C2A9E0CF9C8 /* SpinorOptMem.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SpinorOptMem.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2033C042FA797BF9D3095F9E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B34705A8C893A18EA6C144F /* MLX in Frameworks */,
+				6078DD1862F5E11FE9E830DC /* MLXNN in Frameworks */,
+				1A0B0E1C1093601B2A8918A5 /* MLXLLM in Frameworks */,
+				A4B69933C13C00A5344CF3B4 /* MLXLMCommon in Frameworks */,
+				9549DC9BB9711D1A4C9765F9 /* Tokenizers in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C20E517FFE017129F33CE0C1 = {
+			isa = PBXGroup;
+			children = (
+				47539977AF0B3F731C10E8A1 /* Core */,
+				CCABA9626E4C32658A248F8E /* UI */,
+				FA60B58B588511653EA7A915 /* Resources */,
+				908B116FC5C6C6AADD6DDC12 /* Models */,
+				51A31FDDC23B424DA378A975 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		47539977AF0B3F731C10E8A1 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				B4332566DF43B1528730FC40 /* KeychainStore.swift */,
+				06B7396AB8DC44ECDC092975 /* OptMemStore.swift */,
+				B9B17DA93DC0BD60D4A71A6E /* SessionStore.swift */,
+				6488BCE35E08C7FDB7B25B89 /* MCPClient.swift */,
+				EB865640724F05F49AD28BAE /* ToolPolicy.swift */,
+				62AD55D83F0756AF8A8A9025 /* ToolRegistry.swift */,
+				8002DFF91BE328551A68C58E /* AudioRecorder.swift */,
+				0D808B2E96304944B3D400DE /* SpeechRecognizer.swift */,
+				84B65C9A517A25FA00AD309D /* SpinorQwen3HuginnModel.swift */,
+				95470DAD37BD0ECAF1FA5D06 /* OnDeviceMLXEngine.swift */,
+				4BC7F3A635C18368CA972963 /* AgentEngine.swift */,
+				A29AD521BD9698D0C08B8273 /* SpinorLoopGraft.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		CCABA9626E4C32658A248F8E /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				8D73633B4CC3DA0023E8C152 /* SpinorOptMemApp.swift */,
+				5D29280D6062A57A86BC1F65 /* ContentView.swift */,
+				95DFCE98B257ABB4378C6346 /* ChatView.swift */,
+				DC40820DAEBD9B44039E3B40 /* OptMemView.swift */,
+				629CC87F7F9342B9A825BE02 /* SettingsView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		FA60B58B588511653EA7A915 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9EDACE0278F603FEF8F56ADC /* Info.plist */,
+				8079B3D46AF988B519D3340E /* LocalSecrets.plist */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		908B116FC5C6C6AADD6DDC12 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				14F5A24077386B5755FC140D /* qwen3-0.6b-tool-4bit */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		51A31FDDC23B424DA378A975 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0CC27FDFB5F22C2A9E0CF9C8 /* SpinorOptMem.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FE96F4AAC869232AA4653EA3 /* SpinorOptMem */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B5480CF369715508A8FFFB2C /* Build configuration list for PBXNativeTarget "SpinorOptMem" */;
+			buildPhases = (
+				CAE05DF748B7BF9A05FFF582 /* Sources */,
+				2033C042FA797BF9D3095F9E /* Frameworks */,
+				BA979DE20BA29CD022182BC1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SpinorOptMem;
+			packageProductDependencies = (
+				ADA9156711E7284C3C07BAB6 /* MLX */,
+				9EF34EFC3EF8C355AAEF937D /* MLXNN */,
+				04A8095F6B5B251277241637 /* MLXLLM */,
+				19A4D864A134F3D62856A827 /* MLXLMCommon */,
+				B4E5F51CA16E0C9D113F0926 /* Tokenizers */,
+			);
+			productName = SpinorOptMem;
+			productReference = 0CC27FDFB5F22C2A9E0CF9C8 /* SpinorOptMem.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		294857BBB3398297E929877F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					FE96F4AAC869232AA4653EA3 = {
+						CreatedOnToolsVersion = 16.0;
+						DevelopmentTeam = 88X59PVX4X;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A415E02F85CCC8DAD3B8AC24 /* Build configuration list for PBXProject "SpinorOptMem" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C20E517FFE017129F33CE0C1;
+			packageReferences = (
+				36D0B238E68761B4BC365B29 /* XCRemoteSwiftPackageReference "mlx-swift" */,
+				B1C79A02EF776D762BA54607 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+				357309AA47D36FE8CC69DFA9 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+			);
+			productRefGroup = 51A31FDDC23B424DA378A975 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FE96F4AAC869232AA4653EA3 /* SpinorOptMem */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BA979DE20BA29CD022182BC1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0DC160F9AAB4E31CDD802FCE /* qwen3-0.6b-tool-4bit in Resources */,
+				E8845993BBAE76EA01DB9E9C /* LocalSecrets.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CAE05DF748B7BF9A05FFF582 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6321BB30F3D81DF097E243D2 /* KeychainStore.swift in Sources */,
+				26362403BCB54E0BFF36BA08 /* OptMemStore.swift in Sources */,
+				844472F3909271EEB863C933 /* SessionStore.swift in Sources */,
+				976D1B136FBFCA2B6DD3E0F3 /* MCPClient.swift in Sources */,
+				012C565536AE9DFB24E53CED /* ToolPolicy.swift in Sources */,
+				C123D67964F56448459F13F9 /* ToolRegistry.swift in Sources */,
+				A0553B544210B914D75A53C8 /* AudioRecorder.swift in Sources */,
+				C23974DFAFA5E3263F5B37C6 /* SpeechRecognizer.swift in Sources */,
+				54785C0254EDDBEED4D5F6DE /* SpinorQwen3HuginnModel.swift in Sources */,
+				8203A9CA82C1BE33076AD08F /* OnDeviceMLXEngine.swift in Sources */,
+				646315D14DE8A00285E8E19C /* AgentEngine.swift in Sources */,
+				113A4A19017FFD612A4E64FD /* SpinorLoopGraft.swift in Sources */,
+				EE4E63481D780738AEDB709B /* SpinorOptMemApp.swift in Sources */,
+				9E19962E7849A5FCD58A3A64 /* ContentView.swift in Sources */,
+				1BE94FD829E7D56B2000DC45 /* ChatView.swift in Sources */,
+				C8CEE18E1D3C074BD299CAA7 /* OptMemView.swift in Sources */,
+				39435E26345BF10E8E5702DD /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A352431E7FACBF3700300487 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 88X59PVX4X;
+				ENABLE_TESTABILITY = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		837534FF1034E59653D60404 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 88X59PVX4X;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		7B052F255D5220672B774F1E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = 88X59PVX4X;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.spinor.optmem;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EA5EEA2604B2645FC13A5E90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_TEAM = 88X59PVX4X;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.spinor.optmem;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A415E02F85CCC8DAD3B8AC24 /* Build configuration list for PBXProject "SpinorOptMem" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A352431E7FACBF3700300487 /* Debug */,
+				837534FF1034E59653D60404 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B5480CF369715508A8FFFB2C /* Build configuration list for PBXNativeTarget "SpinorOptMem" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B052F255D5220672B774F1E /* Debug */,
+				EA5EEA2604B2645FC13A5E90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		36D0B238E68761B4BC365B29 /* XCRemoteSwiftPackageReference "mlx-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.33.0;
+			};
+		};
+		B1C79A02EF776D762BA54607 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 3.33.0;
+			};
+		};
+		357309AA47D36FE8CC69DFA9 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		ADA9156711E7284C3C07BAB6 /* MLX */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 36D0B238E68761B4BC365B29;
+			productName = MLX;
+		};
+		9EF34EFC3EF8C355AAEF937D /* MLXNN */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 36D0B238E68761B4BC365B29;
+			productName = MLXNN;
+		};
+		04A8095F6B5B251277241637 /* MLXLLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1C79A02EF776D762BA54607;
+			productName = MLXLLM;
+		};
+		19A4D864A134F3D62856A827 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1C79A02EF776D762BA54607;
+			productName = MLXLMCommon;
+		};
+		B4E5F51CA16E0C9D113F0926 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 357309AA47D36FE8CC69DFA9;
+			productName = Tokenizers;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 294857BBB3398297E929877F /* Project object */;
+}

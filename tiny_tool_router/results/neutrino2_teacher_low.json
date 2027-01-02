@@ -1,0 +1,72 @@
+{
+  "eval60_stratified": {
+    "suite": "eval60_effort_low",
+    "effort": "low",
+    "n": 60,
+    "buckets": {
+      "easy": {
+        "n": 15,
+        "ast_acc": 66.67,
+        "name_acc": 93.33,
+        "median_ms": 7379.8
+      },
+      "medium": {
+        "n": 15,
+        "ast_acc": 60.0,
+        "name_acc": 93.33,
+        "median_ms": 12429.2
+      },
+      "hard_multistep": {
+        "n": 15,
+        "ast_acc": 80.0,
+        "name_acc": 80.0,
+        "median_ms": 7845.2
+      },
+      "abstain": {
+        "n": 15,
+        "ast_acc": 53.33,
+        "name_acc": 53.33,
+        "median_ms": 15359.6
+      }
+    },
+    "overall_ast_acc": 65.0,
+    "overall_name_acc": 80.0,
+    "median_ms": 11203.1,
+    "mean_ms": 12224.9
+  },
+  "local_agent40": {
+    "suite": "local_agent40_effort_low",
+    "effort": "low",
+    "n": 40,
+    "buckets": {
+      "easy": {
+        "n": 10,
+        "ast_acc": 60.0,
+        "name_acc": 80.0,
+        "median_ms": 4462.6
+      },
+      "medium": {
+        "n": 10,
+        "ast_acc": 50.0,
+        "name_acc": 60.0,
+        "median_ms": 4704.6
+      },
+      "hard_multistep": {
+        "n": 10,
+        "ast_acc": 90.0,
+        "name_acc": 100.0,
+        "median_ms": 5970.0
+      },
+      "abstain": {
+        "n": 10,
+        "ast_acc": 50.0,
+        "name_acc": 50.0,
+        "median_ms": 10151.0
+      }
+    },
+    "overall_ast_acc": 62.5,
+    "overall_name_acc": 72.5,
+    "median_ms": 5595.6,
+    "mean_ms": 7329.7
+  }
+}
